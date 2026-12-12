@@ -1,0 +1,25 @@
+# WM03 WA0102.01 - files Git must never track (MANDLA_JIANE)
+
+# Build output
+target/
+
+# Secrets and local settings. The database password lives in the DB_PASSWORD environment variable.
+.env
+*.env
+application-secret.yml
+
+# IDE files that are personal. Shared VS Code settings in .vscode are tracked on purpose.
+.idea/
+*.iml
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+!.vscode/launch.json
+
+# Operating system and logs
+.DS_Store
+Thumbs.db
+*.log
+
+# Output of scripts/check-environment.ps1 (copied into the Evidence folder instead)
+scripts/output/
