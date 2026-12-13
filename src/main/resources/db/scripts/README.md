@@ -13,4 +13,7 @@ Run in DBeaver, in this order, on PostgreSQL 16 (port 5434) as postgres.
 | 7 | 06_verify_database.sql | wm03_txn | 24 checks, every row must show PASS |
 | 8 | 07_wm03_test_accounts.sql | wm03_txn | Adds closed account 4199000001 for the ACCOUNT_INACTIVE check (WA0103, US-03) |
 
+Script 08_fraud_rule_maintenance.sql is not part of the build. It shows the fraud team how to
+switch rules off and change thresholds (US-10).
+
 Steps 2 to 8 are safe to run again. After step 2, run steps 3 to 8 again. Step 2 drops and recreates every table, so it deletes all data.

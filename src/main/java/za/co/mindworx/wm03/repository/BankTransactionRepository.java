@@ -1,5 +1,6 @@
 package za.co.mindworx.wm03.repository;
 
+import java.time.LocalDateTime;
 import java.util.Optional;
 
 import org.springframework.data.domain.Page;
@@ -47,4 +48,28 @@ public interface BankTransactionRepository extends JpaRepository<BankTransaction
      */
     @EntityGraph(attributePaths = {"account", "transactionType", "channel", "location", "status", "riskLevel"})
     Page<BankTransaction> findByAccountOrderByTransactionDateDescTransactionIdDesc(Account account, Pageable pageable);
+
+    /**
+     * Counts the transactions of an account made inside a time window, both ends included.
+     * Used by the VEL_LIMIT rule (US-06).
+     *
+     * @param account the account
+     * @param from    start of the window
+     * @param to      end of the window
+     * @return the number of stored transactions in the window
+     */
+    long countByAccountAndTransactionDateBetween(Account account, LocalDateTime from, LocalDateTime to);
+
+    /**
+     * Finds the latest transaction of an account inside a time window, both ends included, with its
+     * location loaded. Used by the LOC_MISMATCH rule (US-07).
+     *
+     * @param account the account
+     * @param from    start of the window
+     * @param to      end of the window
+     * @return the latest transaction in the window, or empty when there is none
+     */
+    @EntityGraph(attributePaths = {"location"})
+    Optional<BankTransaction> findFirstByAccountAndTransactionDateBetweenOrderByTransactionDateDescTransactionIdDesc(
+            Account account, LocalDateTime from, LocalDateTime to);
 }

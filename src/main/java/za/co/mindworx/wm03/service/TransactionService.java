@@ -10,6 +10,9 @@ import za.co.mindworx.wm03.domain.Account;
 import za.co.mindworx.wm03.domain.BankTransaction;
 import za.co.mindworx.wm03.domain.RiskLevel;
 import za.co.mindworx.wm03.domain.TransactionStatus;
+import za.co.mindworx.wm03.fraud.FraudAssessment;
+import za.co.mindworx.wm03.fraud.FraudDetectionEngine;
+import za.co.mindworx.wm03.fraud.RuleBreach;
 import za.co.mindworx.wm03.repository.AccountRepository;
 import za.co.mindworx.wm03.repository.BankTransactionRepository;
 import za.co.mindworx.wm03.repository.RiskLevelRepository;
@@ -33,6 +36,7 @@ public class TransactionService {
     public static final int MAX_PAGE_SIZE = 100;
 
     private final TransactionValidator validator;
+    private final FraudDetectionEngine engine;
     private final BankTransactionRepository transactions;
     private final AccountRepository accounts;
     private final TransactionStatusRepository statuses;
@@ -40,14 +44,16 @@ public class TransactionService {
 
     /**
      * @param validator    business checks on the request
+     * @param engine       runs the fraud rules
      * @param transactions transaction reads, inserts and the reference sequence
      * @param accounts     account lookups for the account listing
      * @param statuses     transaction status lookups
      * @param riskLevels   risk level lookups
      */
-    public TransactionService(TransactionValidator validator, BankTransactionRepository transactions,
+    public TransactionService(TransactionValidator validator, FraudDetectionEngine engine, BankTransactionRepository transactions,
             AccountRepository accounts, TransactionStatusRepository statuses, RiskLevelRepository riskLevels) {
         this.validator = validator;
+        this.engine = engine;
         this.transactions = transactions;
         this.accounts = accounts;
         this.statuses = statuses;
@@ -55,8 +61,10 @@ public class TransactionService {
     }
 
     /**
-     * Validates, stores and returns a new transaction (US-01). Everything happens in one database
-     * transaction, so a failure part way leaves nothing behind.
+     * Validates, checks for fraud, stores and returns a new transaction (US-01, EP-02). Everything
+     * happens in one database transaction, so a failure part way leaves nothing behind. The fraud
+     * rules run before the insert, so the account history they read does not include the new row.
+     * A flagged transaction is still stored and returned with 201 (WA0101 Q-05).
      *
      * @param request the request body, already checked by Bean Validation
      * @return the stored transaction with its new SB reference
@@ -68,9 +76,15 @@ public class TransactionService {
         String reference = REFERENCE_PREFIX + transactions.nextReferenceNumber();
         BankTransaction tx = new BankTransaction(reference, valid.account(), valid.transactionType(),
                 valid.channel(), valid.location(), request.transactionDate(), request.amountZar());
-        tx.recordOutcome(status(TransactionStatus.SUCCESS), riskLevel(RiskLevel.LOW));
+        FraudAssessment assessment = engine.evaluate(tx);
+        tx.recordOutcome(status(assessment.statusName()), riskLevel(assessment.riskLevel()));
         transactions.save(tx);
-        log.debug("Stored transaction {} on account {}", reference, request.accountNumber());
+        if (assessment.flagged()) {
+            log.info("Transaction {} flagged {} risk, rules {}", reference, assessment.riskLevel(),
+                    assessment.breaches().stream().map(RuleBreach::ruleCode).toList());
+        } else {
+            log.debug("Stored transaction {} on account {}", reference, request.accountNumber());
+        }
         return TransactionResponse.from(tx);
     }
 

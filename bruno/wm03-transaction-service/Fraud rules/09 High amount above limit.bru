@@ -1,0 +1,41 @@
+meta {
+  name: 09 High amount above limit
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/api/v1/transactions
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "accountNumber": "4147338124",
+    "transactionType": "EFT Payment",
+    "channel": "Branch",
+    "city": "Pretoria",
+    "transactionDate": "{{highDate1}}",
+    "amountZar": 25000.01
+  }
+}
+
+script:pre-request {
+  // Random past day at 12h00 so each run starts on a clean stretch of account history.
+  const daysAgo = 30 + Math.floor(Math.random() * 300);
+  const base = new Date(Date.now() - daysAgo * 86400000);
+  base.setUTCHours(12, 0, 0, 0);
+  const at = (minutes) => new Date(base.getTime() + minutes * 60000).toISOString().slice(0, 19);
+  bru.setVar("highDate1", at(0));
+}
+
+assert {
+  res.status: eq 201
+  res.body.status: eq Flagged
+  res.body.riskLevel: eq Medium
+}
+
+docs {
+  US-08. R25 000.01 breaks HIGH_AMOUNT.
+}
