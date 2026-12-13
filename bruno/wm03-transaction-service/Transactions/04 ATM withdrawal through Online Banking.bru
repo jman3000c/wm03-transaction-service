@@ -1,0 +1,31 @@
+meta {
+  name: 04 ATM withdrawal through Online Banking
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/v1/transactions
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "accountNumber": "4163100814",
+    "transactionType": "ATM Withdrawal",
+    "channel": "Online Banking",
+    "city": "Durban",
+    "transactionDate": "2026-08-24T10:15:00",
+    "amountZar": 100.00
+  }
+}
+
+assert {
+  res.status: eq 422
+  res.body.code: eq INVALID_TYPE_CHANNEL
+}
+
+docs {
+  US-03. The pair is not on the WA0101 Q-07 allow-list.
+}

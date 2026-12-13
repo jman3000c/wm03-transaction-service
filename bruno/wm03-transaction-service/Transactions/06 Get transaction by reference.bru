@@ -1,0 +1,20 @@
+meta {
+  name: 06 Get transaction by reference
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/v1/transactions/{{reference}}
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body.reference: eq {{reference}}
+}
+
+docs {
+  US-04. Run request 01 first so the reference variable is set.
+}

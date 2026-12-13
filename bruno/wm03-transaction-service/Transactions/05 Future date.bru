@@ -1,0 +1,31 @@
+meta {
+  name: 05 Future date
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/v1/transactions
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "accountNumber": "4163100814",
+    "transactionType": "ATM Withdrawal",
+    "channel": "ATM",
+    "city": "Durban",
+    "transactionDate": "2099-01-01T08:00:00",
+    "amountZar": 100.00
+  }
+}
+
+assert {
+  res.status: eq 422
+  res.body.code: eq FUTURE_DATE
+}
+
+docs {
+  US-03. Any date more than 5 minutes ahead of the server clock is refused.
+}

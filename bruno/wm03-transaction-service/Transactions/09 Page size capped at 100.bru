@@ -1,0 +1,20 @@
+meta {
+  name: 09 Page size capped at 100
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{baseUrl}}/api/v1/accounts/4163100814/transactions?size=500
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body.size: eq 100
+}
+
+docs {
+  US-05. A size above 100 is capped at 100 (feedback S-04).
+}

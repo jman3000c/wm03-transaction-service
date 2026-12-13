@@ -1,0 +1,47 @@
+meta {
+  name: 01 Submit transaction
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/v1/transactions
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "accountNumber": "4163100814",
+    "transactionType": "EFT Payment",
+    "channel": "Mobile App",
+    "city": "Durban",
+    "transactionDate": "{{txDate}}",
+    "amountZar": 1500.50
+  }
+}
+
+script:pre-request {
+  // A random past date on every run, so repeated runs never build up on one account
+  // inside the 10 minute velocity window and the expected result stays the same.
+  const daysAgo = 30 + Math.floor(Math.random() * 300);
+  const d = new Date(Date.now() - daysAgo * 86400000);
+  d.setSeconds(0, 0);
+  bru.setVar("txDate", d.toISOString().slice(0, 19));
+}
+
+vars:post-response {
+  reference: res.body.reference
+}
+
+assert {
+  res.status: eq 201
+  res.body.reference: startsWith SB
+  res.body.status: eq Success
+  res.body.riskLevel: eq Low
+}
+
+docs {
+  US-01. Stores a transaction and returns the new SB reference.
+  The reference is saved in the variable reference for request 06.
+}
