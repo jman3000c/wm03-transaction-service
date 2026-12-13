@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -17,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import za.co.mindworx.wm03.domain.AlertStatus;
 import za.co.mindworx.wm03.domain.AppUser;
+import za.co.mindworx.wm03.domain.AuditAction;
 import za.co.mindworx.wm03.domain.BankTransaction;
 import za.co.mindworx.wm03.domain.FraudAlert;
 import za.co.mindworx.wm03.fraud.FraudAssessment;
@@ -25,6 +27,7 @@ import za.co.mindworx.wm03.repository.AppUserRepository;
 import za.co.mindworx.wm03.repository.FraudAlertRepository;
 import za.co.mindworx.wm03.repository.FraudRuleRepository;
 import za.co.mindworx.wm03.web.dto.AlertResponse;
+import za.co.mindworx.wm03.web.dto.RuleResult;
 
 /**
  * Raises and works fraud alerts (EP-03).
@@ -39,19 +42,22 @@ public class AlertService {
     private final FraudAlertRepository alerts;
     private final FraudRuleRepository rules;
     private final AppUserRepository users;
+    private final AuditService auditService;
     private final Clock clock;
 
     /**
-     * @param alerts alert reads and writes
-     * @param rules  gives rule references for the broken rule rows
-     * @param users  analyst lookups
-     * @param clock  source of raised_at and resolved_at
+     * @param alerts       alert reads and writes
+     * @param rules        gives rule references for the broken rule rows
+     * @param users        analyst lookups
+     * @param auditService writes an audit row for every new alert and status change
+     * @param clock        source of raised_at and resolved_at
      */
     public AlertService(FraudAlertRepository alerts, FraudRuleRepository rules, AppUserRepository users,
-            Clock clock) {
+            AuditService auditService, Clock clock) {
         this.alerts = alerts;
         this.rules = rules;
         this.users = users;
+        this.auditService = auditService;
         this.clock = clock;
     }
 
@@ -71,6 +77,11 @@ public class AlertService {
             alert.addBrokenRule(rules.getReferenceById(breach.ruleId()), breach.observedValue());
         }
         alerts.save(alert);
+        Map<String, Object> created = statusValues(alert);
+        created.put("transactionReference", transaction.getTransactionId());
+        created.put("rules", alert.getBrokenRules().stream().map(RuleResult::from).toList());
+        auditService.record(AuditService.FRAUD_ALERT, alert.getAlertId().toString(), AuditAction.INSERT, null,
+                null, created);
         log.warn("FRAUD ALERT {} raised for transaction {} on account {}, risk {}, rules {}",
                 alert.getAlertId(), transaction.getTransactionId(), transaction.getAccount().getAccountNumber(),
                 assessment.riskLevel(), assessment.breaches().stream().map(RuleBreach::ruleCode).toList());
@@ -111,13 +122,17 @@ public class AlertService {
                     "User " + username + " is not a fraud analyst");
         }
         requireNotClosed(alert);
+        Map<String, Object> before = statusValues(alert);
         alert.assignTo(user);
+        auditService.record(AuditService.FRAUD_ALERT, alert.getAlertId().toString(), AuditAction.UPDATE,
+                user.getUserId(), before, statusValues(alert));
         log.info("Alert {} assigned to {}", alertId, username);
         return AlertResponse.from(alert);
     }
 
     /**
-     * Closes an alert with an outcome and sets resolved_at (US-14).
+     * Closes an alert with an outcome and sets resolved_at (US-14). There is no login (Q-09), so the
+     * audit row names the assigned analyst as the user, or no user for an alert closed while OPEN.
      *
      * @param alertId the alert id
      * @param outcome CLOSED_FRAUD or CLOSED_FALSE_POSITIVE, already checked by Bean Validation
@@ -129,7 +144,11 @@ public class AlertService {
     public AlertResponse close(long alertId, String outcome) {
         FraudAlert alert = load(alertId);
         requireNotClosed(alert);
+        Map<String, Object> before = statusValues(alert);
         alert.close(AlertStatus.valueOf(outcome), now());
+        Long closedBy = alert.getAssignedTo() == null ? null : alert.getAssignedTo().getUserId();
+        auditService.record(AuditService.FRAUD_ALERT, alert.getAlertId().toString(), AuditAction.UPDATE, closedBy,
+                before, statusValues(alert));
         log.info("Alert {} closed as {}", alertId, outcome);
         return AlertResponse.from(alert);
     }
@@ -158,6 +177,15 @@ public class AlertService {
         }
         return alerts.findByTransactionIn(transactions).stream()
                 .collect(Collectors.toMap(alert -> alert.getTransaction().getTransactionId(), Function.identity()));
+    }
+
+    /** The columns a status change can touch, used for audit_log old_value and new_value. */
+    private static Map<String, Object> statusValues(FraudAlert alert) {
+        Map<String, Object> values = new LinkedHashMap<>();
+        values.put("alertStatus", alert.getAlertStatus().name());
+        values.put("assignedTo", alert.getAssignedTo() == null ? null : alert.getAssignedTo().getUsername());
+        values.put("resolvedAt", alert.getResolvedAt());
+        return values;
     }
 
     /** PostgreSQL TIMESTAMP keeps microseconds, so the response shows what a later read returns. */
