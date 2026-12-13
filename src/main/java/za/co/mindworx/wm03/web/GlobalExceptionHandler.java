@@ -3,14 +3,17 @@ package za.co.mindworx.wm03.web;
 import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.time.temporal.ChronoUnit;
+import java.util.Comparator;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import za.co.mindworx.wm03.service.BusinessRuleException;
+import za.co.mindworx.wm03.service.ErrorCode;
 import za.co.mindworx.wm03.web.dto.ApiError;
 
 /**
@@ -20,6 +23,9 @@ import za.co.mindworx.wm03.web.dto.ApiError;
  */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final Comparator<ApiError.FieldErrorDetail> FIELD_ORDER =
+            Comparator.comparing(ApiError.FieldErrorDetail::field).thenComparing(ApiError.FieldErrorDetail::message);
 
     private final Clock clock;
 
@@ -31,6 +37,22 @@ public class GlobalExceptionHandler {
     }
 
     /**
+     * One or more fields in the request body failed Bean Validation (US-02). Every failed field is
+     * listed, sorted by name so the order is the same on every call.
+     *
+     * @param ex the exception
+     * @return 400 with code VALIDATION_FAILED
+     */
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ApiError> invalidBody(MethodArgumentNotValidException ex) {
+        List<ApiError.FieldErrorDetail> fields = ex.getBindingResult().getFieldErrors().stream()
+                .map(error -> new ApiError.FieldErrorDetail(error.getField(), error.getDefaultMessage()))
+                .sorted(FIELD_ORDER)
+                .toList();
+        return validationFailed(fields);
+    }
+
+    /**
      * A business rule failed (US-03).
      *
      * @param ex the exception
@@ -39,6 +61,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(BusinessRuleException.class)
     public ResponseEntity<ApiError> unprocessable(BusinessRuleException ex) {
         return body(HttpStatus.UNPROCESSABLE_CONTENT, ex.getCode().name(), ex.getMessage(), List.of());
+    }
+
+    private ResponseEntity<ApiError> validationFailed(List<ApiError.FieldErrorDetail> fields) {
+        String message = fields.size() == 1 ? "1 field is invalid" : fields.size() + " fields are invalid";
+        return body(HttpStatus.BAD_REQUEST, ErrorCode.VALIDATION_FAILED.name(), message, fields);
     }
 
     private ResponseEntity<ApiError> body(HttpStatus status, String code, String message,
