@@ -15,6 +15,9 @@ spring:
     open-in-view: false               # no lazy loading during JSON rendering
     hibernate:
       ddl-auto: validate              # the SQL scripts own the schema, Hibernate only checks it (Q-11)
+    properties:
+      hibernate:
+        default_batch_fetch_size: 50  # load lazy collections of many alerts in batches, not one query each
 
 server:
   port: ${APP_PORT:8080}
