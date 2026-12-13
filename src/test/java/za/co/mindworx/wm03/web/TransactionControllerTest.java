@@ -102,6 +102,16 @@ class TransactionControllerTest {
     }
 
     @Test
+    @DisplayName("BUG-04 a city of only spaces is still blank after stripping")
+    void spacesOnlyIsBlank() throws Exception {
+        mvc.perform(post("/api/v1/transactions").contentType(MediaType.APPLICATION_JSON)
+                        .content(VALID.replace("\"Durban\"", "\"   \"")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("city"))
+                .andExpect(jsonPath("$.fieldErrors[0].message").value("must not be blank"));
+    }
+
+    @Test
     void brokenJsonIsMalformed() throws Exception {
         mvc.perform(post("/api/v1/transactions").contentType(MediaType.APPLICATION_JSON).content("{\"accountNumber\":"))
                 .andExpect(status().isBadRequest())
