@@ -1,11 +1,17 @@
 package za.co.mindworx.wm03.repository;
 
+
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
+import jakarta.persistence.LockModeType;
+
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import za.co.mindworx.wm03.domain.AlertStatus;
 import za.co.mindworx.wm03.domain.BankTransaction;
@@ -32,13 +38,27 @@ public interface FraudAlertRepository extends JpaRepository<FraudAlert, Long> {
     List<FraudAlert> findTop100ByAlertStatusOrderByRaisedAtAscAlertIdAsc(AlertStatus status);
 
     /**
-     * Loads one alert for an update or a response.
+     * Loads one alert with its transaction, account, risk level and analyst for a response.
      *
      * @param alertId the alert id
      * @return the alert, or empty when the id is unknown
      */
     @EntityGraph(attributePaths = {"transaction", "transaction.account", "transaction.riskLevel", "assignedTo"})
     Optional<FraudAlert> findWithDetailsByAlertId(Long alertId);
+
+    /**
+     * Locks one fraud_alert row until commit with SELECT ... FOR NO KEY UPDATE (BUG-03). A second
+     * assign or close of the same alert waits here, then reads the first one's result, so a closed
+     * alert can only be closed once. Only the alert row is read and locked. The joined lookup
+     * entities are read-only, and Hibernate refuses to lock them when they are already loaded.
+     * wm03_app has UPDATE on fraud_alert columns, which the row lock needs.
+     *
+     * @param alertId the alert id
+     * @return the alert, or empty when the id is unknown
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT a FROM FraudAlert a WHERE a.alertId = :alertId")
+    Optional<FraudAlert> lockByAlertId(@Param("alertId") Long alertId);
 
     /**
      * Finds the alert of a transaction, if it has one (US-04).

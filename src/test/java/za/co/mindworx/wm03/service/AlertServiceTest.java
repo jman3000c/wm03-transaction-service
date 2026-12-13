@@ -62,6 +62,7 @@ class AlertServiceTest {
     private FraudAlert storedAlert(long id) {
         FraudAlert alert = new FraudAlert(tx, TestData.now().minusHours(1));
         ReflectionTestUtils.setField(alert, "alertId", id);
+        when(alerts.lockByAlertId(id)).thenReturn(Optional.of(alert));
         when(alerts.findWithDetailsByAlertId(id)).thenReturn(Optional.of(alert));
         return alert;
     }
@@ -112,7 +113,6 @@ class AlertServiceTest {
 
     @Test
     void assignRefusesUnknownAlertUserAndNonAnalyst() {
-        when(alerts.findWithDetailsByAlertId(99L)).thenReturn(Optional.empty());
         assertThatThrownBy(() -> service.assign(99L, "analyst.one")).isInstanceOf(NotFoundException.class)
                 .extracting(e -> ((NotFoundException) e).getCode()).isEqualTo(ErrorCode.ALERT_NOT_FOUND);
 
