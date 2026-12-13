@@ -1,0 +1,41 @@
+meta {
+  name: 13 Two rules give High risk
+  type: http
+  seq: 13
+}
+
+post {
+  url: {{baseUrl}}/api/v1/transactions
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "accountNumber": "4155176955",
+    "transactionType": "International Payment",
+    "channel": "Online Banking",
+    "city": "Johannesburg",
+    "transactionDate": "{{intlDate3}}",
+    "amountZar": 30000.00
+  }
+}
+
+script:pre-request {
+  // Random past day at 12h00 so each run starts on a clean stretch of account history.
+  const daysAgo = 30 + Math.floor(Math.random() * 300);
+  const base = new Date(Date.now() - daysAgo * 86400000);
+  base.setUTCHours(12, 0, 0, 0);
+  const at = (minutes) => new Date(base.getTime() + minutes * 60000).toISOString().slice(0, 19);
+  bru.setVar("intlDate3", at(0));
+}
+
+assert {
+  res.status: eq 201
+  res.body.status: eq Flagged
+  res.body.riskLevel: eq High
+}
+
+docs {
+  US-11 mapping (Q-05). R30 000 International Payment breaks HIGH_AMOUNT and INTL_HIGH_RISK.
+}
