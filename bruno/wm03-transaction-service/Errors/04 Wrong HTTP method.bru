@@ -1,0 +1,24 @@
+meta {
+  name: 04 Wrong HTTP method
+  type: http
+  seq: 4
+}
+
+delete {
+  url: {{baseUrl}}/api/v1/transactions/SB200000
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 405
+  res.body.code: eq METHOD_NOT_ALLOWED
+  res.body.timestamp: isDefined
+  res.body.fieldErrors: isArray
+  res.body.trace: isUndefined
+  res.body.exception: isUndefined
+}
+
+docs {
+  US-16. Nothing can be deleted through the API.
+}

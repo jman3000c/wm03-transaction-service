@@ -31,17 +31,29 @@ public class Location {
     protected Location() {
     }
 
-    /** @return the surrogate key */
+    /**
+     * Returns the surrogate key.
+     *
+     * @return the surrogate key
+     */
     public Short getLocationId() {
         return locationId;
     }
 
-    /** @return the city name, unique */
+    /**
+     * Returns the city name, unique.
+     *
+     * @return the city name, unique
+     */
     public String getCity() {
         return city;
     }
 
-    /** @return the province the city is in */
+    /**
+     * Returns the province the city is in.
+     *
+     * @return the province the city is in
+     */
     public String getProvince() {
         return province;
     }

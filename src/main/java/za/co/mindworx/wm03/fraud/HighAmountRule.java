@@ -23,6 +23,10 @@ public class HighAmountRule implements FraudRuleCheck {
 
     private static final Logger log = LoggerFactory.getLogger(HighAmountRule.class);
 
+    /** Created by Spring, the rule needs no collaborators. */
+    public HighAmountRule() {
+    }
+
     @Override
     public String ruleCode() {
         return CODE;

@@ -30,6 +30,8 @@ public class AlertController {
     private final AlertService service;
 
     /**
+     * Creates the alert controller.
+     *
      * @param service the alert service
      */
     public AlertController(AlertService service) {

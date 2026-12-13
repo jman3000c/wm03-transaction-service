@@ -40,17 +40,29 @@ public class RiskLevel {
     protected RiskLevel() {
     }
 
-    /** @return the surrogate key */
+    /**
+     * Returns the surrogate key.
+     *
+     * @return the surrogate key
+     */
     public Short getRiskLevelId() {
         return riskLevelId;
     }
 
-    /** @return Low, Medium or High */
+    /**
+     * Returns Low, Medium or High.
+     *
+     * @return Low, Medium or High
+     */
     public String getLevelName() {
         return levelName;
     }
 
-    /** @return 1 for Low up to 3 for High */
+    /**
+     * Returns 1 for Low up to 3 for High.
+     *
+     * @return 1 for Low up to 3 for High
+     */
     public Short getSeverityRank() {
         return severityRank;
     }

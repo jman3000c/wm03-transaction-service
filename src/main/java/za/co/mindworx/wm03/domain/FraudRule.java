@@ -40,27 +40,47 @@ public class FraudRule {
     protected FraudRule() {
     }
 
-    /** @return the surrogate key */
+    /**
+     * Returns the surrogate key.
+     *
+     * @return the surrogate key
+     */
     public Short getRuleId() {
         return ruleId;
     }
 
-    /** @return the code that links the row to its check class, for example VEL_LIMIT */
+    /**
+     * Returns the code that links the row to its check class, for example VEL_LIMIT.
+     *
+     * @return the code that links the row to its check class, for example VEL_LIMIT
+     */
     public String getRuleCode() {
         return ruleCode;
     }
 
-    /** @return a description for people */
+    /**
+     * Returns a description for people.
+     *
+     * @return a description for people
+     */
     public String getRuleName() {
         return ruleName;
     }
 
-    /** @return the limit the rule compares against, null for rules that do not use one (LOC_MISMATCH) */
+    /**
+     * Returns the limit the rule compares against, null for rules that do not use one (LOC_MISMATCH).
+     *
+     * @return the limit the rule compares against, null for rules that do not use one (LOC_MISMATCH)
+     */
     public BigDecimal getThresholdValue() {
         return thresholdValue;
     }
 
-    /** @return false when the fraud team has switched the rule off */
+    /**
+     * Returns false when the fraud team has switched the rule off.
+     *
+     * @return false when the fraud team has switched the rule off
+     */
     public boolean isActive() {
         return active;
     }

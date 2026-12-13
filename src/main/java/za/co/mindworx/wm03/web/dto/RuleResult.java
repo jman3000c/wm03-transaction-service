@@ -15,6 +15,8 @@ import za.co.mindworx.wm03.domain.FraudAlertRule;
 public record RuleResult(String ruleCode, BigDecimal observedValue) {
 
     /**
+     * Copies the given row into a response record.
+     *
      * @param row a {@code fraud_alert_rule} row
      * @return the response entry
      */

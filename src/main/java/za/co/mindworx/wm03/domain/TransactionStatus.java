@@ -37,17 +37,29 @@ public class TransactionStatus {
     protected TransactionStatus() {
     }
 
-    /** @return the surrogate key */
+    /**
+     * Returns the surrogate key.
+     *
+     * @return the surrogate key
+     */
     public Short getStatusId() {
         return statusId;
     }
 
-    /** @return the display name, unique */
+    /**
+     * Returns the display name, unique.
+     *
+     * @return the display name, unique
+     */
     public String getStatusName() {
         return statusName;
     }
 
-    /** @return true when no further processing is expected */
+    /**
+     * Returns true when no further processing is expected.
+     *
+     * @return true when no further processing is expected
+     */
     public boolean isFinalStatus() {
         return finalStatus;
     }

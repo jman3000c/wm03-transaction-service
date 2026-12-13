@@ -16,6 +16,8 @@ import za.co.mindworx.wm03.domain.FraudAlert;
 public record AlertSummary(Long alertId, String alertStatus, String assignedTo, List<RuleResult> rules) {
 
     /**
+     * Copies the given row into a response record.
+     *
      * @param alert the alert, inside a database transaction
      * @return the summary
      */

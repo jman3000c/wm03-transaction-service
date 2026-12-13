@@ -35,6 +35,8 @@ public record AlertResponse(
         List<RuleResult> rules) {
 
     /**
+     * Copies the given row into a response record.
+     *
      * @param alert the alert, inside a database transaction
      * @return the response body
      */

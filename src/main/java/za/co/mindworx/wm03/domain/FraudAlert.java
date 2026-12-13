@@ -112,37 +112,65 @@ public class FraudAlert {
         this.resolvedAt = resolvedAt;
     }
 
-    /** @return the surrogate key, null until saved */
+    /**
+     * Returns the surrogate key, null until saved.
+     *
+     * @return the surrogate key, null until saved
+     */
     public Long getAlertId() {
         return alertId;
     }
 
-    /** @return the flagged transaction */
+    /**
+     * Returns the flagged transaction.
+     *
+     * @return the flagged transaction
+     */
     public BankTransaction getTransaction() {
         return transaction;
     }
 
-    /** @return the analyst working the alert, null while OPEN */
+    /**
+     * Returns the analyst working the alert, null while OPEN.
+     *
+     * @return the analyst working the alert, null while OPEN
+     */
     public AppUser getAssignedTo() {
         return assignedTo;
     }
 
-    /** @return the current status */
+    /**
+     * Returns the current status.
+     *
+     * @return the current status
+     */
     public AlertStatus getAlertStatus() {
         return alertStatus;
     }
 
-    /** @return when the alert was raised */
+    /**
+     * Returns when the alert was raised.
+     *
+     * @return when the alert was raised
+     */
     public LocalDateTime getRaisedAt() {
         return raisedAt;
     }
 
-    /** @return when the alert was closed, null while it is open */
+    /**
+     * Returns when the alert was closed, null while it is open.
+     *
+     * @return when the alert was closed, null while it is open
+     */
     public LocalDateTime getResolvedAt() {
         return resolvedAt;
     }
 
-    /** @return the broken rules in rule id order, read only */
+    /**
+     * Returns the broken rules in rule id order, read only.
+     *
+     * @return the broken rules in rule id order, read only
+     */
     public List<FraudAlertRule> getBrokenRules() {
         return Collections.unmodifiableList(brokenRules);
     }

@@ -1,0 +1,24 @@
+meta {
+  name: 05 Unknown URL
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/v1/nothing-here
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 404
+  res.body.code: eq NOT_FOUND
+  res.body.timestamp: isDefined
+  res.body.fieldErrors: isArray
+  res.body.trace: isUndefined
+  res.body.exception: isUndefined
+}
+
+docs {
+  US-16.
+}

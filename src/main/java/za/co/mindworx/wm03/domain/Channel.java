@@ -28,12 +28,20 @@ public class Channel {
     protected Channel() {
     }
 
-    /** @return the surrogate key */
+    /**
+     * Returns the surrogate key.
+     *
+     * @return the surrogate key
+     */
     public Short getChannelId() {
         return channelId;
     }
 
-    /** @return the display name, unique */
+    /**
+     * Returns the display name, unique.
+     *
+     * @return the display name, unique
+     */
     public String getChannelName() {
         return channelName;
     }

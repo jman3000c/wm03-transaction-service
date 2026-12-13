@@ -12,6 +12,21 @@ public enum ErrorCode {
     /** 400, one or more request fields failed Bean Validation (US-02). */
     VALIDATION_FAILED,
 
+    /** 400, the body is missing or is not valid JSON (US-16). */
+    MALFORMED_REQUEST,
+
+    /** 404, no endpoint has the URL (US-16). */
+    NOT_FOUND,
+
+    /** 405, the endpoint exists but not for the HTTP method used (US-16). */
+    METHOD_NOT_ALLOWED,
+
+    /** 415, the body is not sent as application/json (US-16). */
+    UNSUPPORTED_MEDIA_TYPE,
+
+    /** 500, an unexpected failure. Details go to the application log only (US-16). */
+    INTERNAL_ERROR,
+
     /** 422, the account number does not exist (WA0101 Q-06). */
     UNKNOWN_ACCOUNT,
 

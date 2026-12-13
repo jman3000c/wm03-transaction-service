@@ -38,27 +38,47 @@ public class AppUser {
     protected AppUser() {
     }
 
-    /** @return the surrogate key */
+    /**
+     * Returns the surrogate key.
+     *
+     * @return the surrogate key
+     */
     public Long getUserId() {
         return userId;
     }
 
-    /** @return the unique login name */
+    /**
+     * Returns the unique login name.
+     *
+     * @return the unique login name
+     */
     public String getUsername() {
         return username;
     }
 
-    /** @return the person's full name */
+    /**
+     * Returns the person's full name.
+     *
+     * @return the person's full name
+     */
     public String getFullName() {
         return fullName;
     }
 
-    /** @return FRAUD_ANALYST, OPS or ADMIN */
+    /**
+     * Returns FRAUD_ANALYST, OPS or ADMIN.
+     *
+     * @return FRAUD_ANALYST, OPS or ADMIN
+     */
     public String getRole() {
         return role;
     }
 
-    /** @return true when the user may be assigned fraud alerts */
+    /**
+     * Returns true when the user may be assigned fraud alerts.
+     *
+     * @return true when the user may be assigned fraud alerts
+     */
     public boolean isFraudAnalyst() {
         return ROLE_FRAUD_ANALYST.equals(role);
     }

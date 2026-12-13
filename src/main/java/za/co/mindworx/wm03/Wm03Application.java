@@ -15,6 +15,10 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 public class Wm03Application {
 
+    /** Created by Spring. */
+    public Wm03Application() {
+    }
+
     /**
      * Starts the application.
      *

@@ -14,9 +14,13 @@ import jakarta.persistence.Embeddable;
 @Embeddable
 public class FraudAlertRuleId implements Serializable {
 
+    private static final long serialVersionUID = 1L;
+
+    /** The alert part of the key. */
     @Column(name = "alert_id")
     private Long alertId;
 
+    /** The rule part of the key. */
     @Column(name = "rule_id")
     private Short ruleId;
 
@@ -24,12 +28,20 @@ public class FraudAlertRuleId implements Serializable {
     protected FraudAlertRuleId() {
     }
 
-    /** @return the alert part of the key */
+    /**
+     * Returns the alert part of the key.
+     *
+     * @return the alert part of the key
+     */
     public Long getAlertId() {
         return alertId;
     }
 
-    /** @return the rule part of the key */
+    /**
+     * Returns the rule part of the key.
+     *
+     * @return the rule part of the key
+     */
     public Short getRuleId() {
         return ruleId;
     }

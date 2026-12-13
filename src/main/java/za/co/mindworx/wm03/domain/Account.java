@@ -46,32 +46,56 @@ public class Account {
     protected Account() {
     }
 
-    /** @return the surrogate key */
+    /**
+     * Returns the surrogate key.
+     *
+     * @return the surrogate key
+     */
     public Long getAccountId() {
         return accountId;
     }
 
-    /** @return the 10 digit account number used by channel systems */
+    /**
+     * Returns the 10 digit account number used by channel systems.
+     *
+     * @return the 10 digit account number used by channel systems
+     */
     public String getAccountNumber() {
         return accountNumber;
     }
 
-    /** @return the id of the owning customer */
+    /**
+     * Returns the id of the owning customer.
+     *
+     * @return the id of the owning customer
+     */
     public Long getCustomerId() {
         return customerId;
     }
 
-    /** @return CHEQUE, SAVINGS or CREDIT */
+    /**
+     * Returns CHEQUE, SAVINGS or CREDIT.
+     *
+     * @return CHEQUE, SAVINGS or CREDIT
+     */
     public String getAccountType() {
         return accountType;
     }
 
-    /** @return the date the account was opened, may be null for loaded history */
+    /**
+     * Returns the date the account was opened, may be null for loaded history.
+     *
+     * @return the date the account was opened, may be null for loaded history
+     */
     public LocalDate getOpenedDate() {
         return openedDate;
     }
 
-    /** @return true when new transactions may be posted against the account */
+    /**
+     * Returns true when new transactions may be posted against the account.
+     *
+     * @return true when new transactions may be posted against the account
+     */
     public boolean isActive() {
         return active;
     }

@@ -19,7 +19,11 @@ public enum AlertStatus {
     /** Closed, the transaction was genuine (US-14). */
     CLOSED_FALSE_POSITIVE;
 
-    /** @return true for the two closed outcomes */
+    /**
+     * Returns true for the two closed outcomes.
+     *
+     * @return true for the two closed outcomes
+     */
     public boolean isClosed() {
         return this == CLOSED_FRAUD || this == CLOSED_FALSE_POSITIVE;
     }

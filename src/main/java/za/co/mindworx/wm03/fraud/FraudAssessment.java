@@ -24,17 +24,29 @@ public record FraudAssessment(List<RuleBreach> breaches) {
         breaches = List.copyOf(breaches);
     }
 
-    /** @return true when at least one rule was broken */
+    /**
+     * Returns true when at least one rule was broken.
+     *
+     * @return true when at least one rule was broken
+     */
     public boolean flagged() {
         return !breaches.isEmpty();
     }
 
-    /** @return the {@code transaction_status} name to store, Success or Flagged */
+    /**
+     * Returns the {@code transaction_status} name to store, Success or Flagged.
+     *
+     * @return the {@code transaction_status} name to store, Success or Flagged
+     */
     public String statusName() {
         return flagged() ? TransactionStatus.FLAGGED : TransactionStatus.SUCCESS;
     }
 
-    /** @return the {@code risk_level} name to store, Low, Medium or High */
+    /**
+     * Returns the {@code risk_level} name to store, Low, Medium or High.
+     *
+     * @return the {@code risk_level} name to store, Low, Medium or High
+     */
     public String riskLevel() {
         return switch (breaches.size()) {
             case 0 -> RiskLevel.LOW;
