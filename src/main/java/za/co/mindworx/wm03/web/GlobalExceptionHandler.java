@@ -11,6 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 
 import za.co.mindworx.wm03.service.BusinessRuleException;
 import za.co.mindworx.wm03.service.ErrorCode;
@@ -48,6 +49,23 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiError> invalidBody(MethodArgumentNotValidException ex) {
         List<ApiError.FieldErrorDetail> fields = ex.getBindingResult().getFieldErrors().stream()
                 .map(error -> new ApiError.FieldErrorDetail(error.getField(), error.getDefaultMessage()))
+                .sorted(FIELD_ORDER)
+                .toList();
+        return validationFailed(fields);
+    }
+
+    /**
+     * A query or path parameter failed its constraint, for example {@code size=0} (US-05).
+     *
+     * @param ex the exception
+     * @return 400 with code VALIDATION_FAILED and one entry per failed parameter
+     */
+    @ExceptionHandler(HandlerMethodValidationException.class)
+    public ResponseEntity<ApiError> invalidParameter(HandlerMethodValidationException ex) {
+        List<ApiError.FieldErrorDetail> fields = ex.getParameterValidationResults().stream()
+                .flatMap(result -> result.getResolvableErrors().stream()
+                        .map(error -> new ApiError.FieldErrorDetail(
+                                result.getMethodParameter().getParameterName(), error.getDefaultMessage())))
                 .sorted(FIELD_ORDER)
                 .toList();
         return validationFailed(fields);
