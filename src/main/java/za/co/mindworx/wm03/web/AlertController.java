@@ -16,6 +16,7 @@ import za.co.mindworx.wm03.domain.AlertStatus;
 import za.co.mindworx.wm03.service.AlertService;
 import za.co.mindworx.wm03.web.dto.AlertResponse;
 import za.co.mindworx.wm03.web.dto.AssignRequest;
+import za.co.mindworx.wm03.web.dto.CloseRequest;
 
 /**
  * Fraud alert endpoints for the Fraud Monitoring Team (EP-03).
@@ -57,5 +58,17 @@ public class AlertController {
     @PatchMapping("/{id}/assign")
     public AlertResponse assign(@PathVariable long id, @Valid @RequestBody AssignRequest request) {
         return service.assign(id, request.username());
+    }
+
+    /**
+     * Closes an alert as fraud or false positive (US-14).
+     *
+     * @param id      the alert id
+     * @param request the outcome
+     * @return the updated alert, 404 for an unknown alert, 422 when it is already closed
+     */
+    @PatchMapping("/{id}/close")
+    public AlertResponse close(@PathVariable long id, @Valid @RequestBody CloseRequest request) {
+        return service.close(id, request.outcome());
     }
 }

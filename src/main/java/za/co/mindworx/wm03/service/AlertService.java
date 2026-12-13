@@ -27,7 +27,7 @@ import za.co.mindworx.wm03.repository.FraudRuleRepository;
 import za.co.mindworx.wm03.web.dto.AlertResponse;
 
 /**
- * Raises, lists and assigns fraud alerts (EP-03).
+ * Raises and works fraud alerts (EP-03).
  *
  * @author MANDLA_JIANE
  */
@@ -113,6 +113,24 @@ public class AlertService {
         requireNotClosed(alert);
         alert.assignTo(user);
         log.info("Alert {} assigned to {}", alertId, username);
+        return AlertResponse.from(alert);
+    }
+
+    /**
+     * Closes an alert with an outcome and sets resolved_at (US-14).
+     *
+     * @param alertId the alert id
+     * @param outcome CLOSED_FRAUD or CLOSED_FALSE_POSITIVE, already checked by Bean Validation
+     * @return the updated alert
+     * @throws NotFoundException     ALERT_NOT_FOUND
+     * @throws BusinessRuleException ALERT_ALREADY_CLOSED
+     */
+    @Transactional
+    public AlertResponse close(long alertId, String outcome) {
+        FraudAlert alert = load(alertId);
+        requireNotClosed(alert);
+        alert.close(AlertStatus.valueOf(outcome), now());
+        log.info("Alert {} closed as {}", alertId, outcome);
         return AlertResponse.from(alert);
     }
 
