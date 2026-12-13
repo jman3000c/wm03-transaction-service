@@ -1,0 +1,27 @@
+meta {
+  name: 08 Close as false positive
+  type: http
+  seq: 8
+}
+
+patch {
+  url: {{baseUrl}}/api/v1/alerts/{{alertId}}/close
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "outcome": "CLOSED_FALSE_POSITIVE"
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.alertStatus: eq CLOSED_FALSE_POSITIVE
+  res.body.resolvedAt: isDefined
+}
+
+docs {
+  US-14. Sets resolved_at.
+}

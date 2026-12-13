@@ -1,0 +1,49 @@
+meta {
+  name: 01 Flagged transaction raises an alert
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/v1/transactions
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "accountNumber": "4171662963",
+    "transactionType": "International Payment",
+    "channel": "Online Banking",
+    "city": "Johannesburg",
+    "transactionDate": "{{alertTxDate}}",
+    "amountZar": 30000.00
+  }
+}
+
+script:pre-request {
+  // Random past day so the result is the same on every run.
+  const daysAgo = 30 + Math.floor(Math.random() * 300);
+  const d = new Date(Date.now() - daysAgo * 86400000);
+  d.setUTCHours(14, 0, 0, 0);
+  bru.setVar("alertTxDate", d.toISOString().slice(0, 19));
+}
+
+vars:post-response {
+  alertId: res.body.alert.alertId
+  alertReference: res.body.reference
+}
+
+assert {
+  res.status: eq 201
+  res.body.status: eq Flagged
+  res.body.riskLevel: eq High
+  res.body.alert.alertStatus: eq OPEN
+  res.body.alert.rules: length 2
+}
+
+docs {
+  US-11. Breaks HIGH_AMOUNT and INTL_HIGH_RISK, so one OPEN alert with two rule rows.
+  The app log shows a WARN line FRAUD ALERT n raised for transaction SB....
+  Saves alertId and alertReference for the next requests.
+}

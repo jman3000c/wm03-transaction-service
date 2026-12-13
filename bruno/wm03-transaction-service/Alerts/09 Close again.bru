@@ -1,0 +1,26 @@
+meta {
+  name: 09 Close again
+  type: http
+  seq: 9
+}
+
+patch {
+  url: {{baseUrl}}/api/v1/alerts/{{alertId}}/close
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "outcome": "CLOSED_FRAUD"
+  }
+}
+
+assert {
+  res.status: eq 422
+  res.body.code: eq ALERT_ALREADY_CLOSED
+}
+
+docs {
+  US-14. A closed alert cannot be closed again.
+}

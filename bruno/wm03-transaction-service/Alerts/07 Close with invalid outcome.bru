@@ -1,0 +1,26 @@
+meta {
+  name: 07 Close with invalid outcome
+  type: http
+  seq: 7
+}
+
+patch {
+  url: {{baseUrl}}/api/v1/alerts/{{alertId}}/close
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "outcome": "DONE"
+  }
+}
+
+assert {
+  res.status: eq 400
+  res.body.code: eq VALIDATION_FAILED
+}
+
+docs {
+  US-14. Only CLOSED_FRAUD and CLOSED_FALSE_POSITIVE are accepted.
+}
