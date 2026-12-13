@@ -8,6 +8,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import za.co.mindworx.wm03.domain.Account;
 import za.co.mindworx.wm03.domain.BankTransaction;
@@ -28,6 +29,18 @@ public interface BankTransactionRepository extends JpaRepository<BankTransaction
      */
     @Query(value = "SELECT nextval('bank_transaction_ref_seq')", nativeQuery = true)
     long nextReferenceNumber();
+
+    /**
+     * Takes a PostgreSQL transaction-level advisory lock on one account (BUG-01). A second
+     * transaction for the same account waits here until the first commits or rolls back, so the
+     * velocity and location rules always see the transactions stored before them. Transactions on
+     * other accounts are not blocked.
+     *
+     * @param accountId the account id, used as the lock key
+     * @return always 1
+     */
+    @Query(value = "SELECT count(*) FROM (SELECT pg_advisory_xact_lock(:accountId)) AS account_lock", nativeQuery = true)
+    long lockAccount(@Param("accountId") long accountId);
 
     /**
      * Loads one transaction with all its reference rows (US-04).

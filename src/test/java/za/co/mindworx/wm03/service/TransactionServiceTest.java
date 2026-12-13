@@ -9,6 +9,7 @@ import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.when;
 
 import java.math.BigDecimal;
@@ -21,6 +22,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
+import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.domain.PageImpl;
@@ -135,6 +137,20 @@ class TransactionServiceTest {
         });
 
         service.process(request);
+    }
+
+    @Test
+    @DisplayName("BUG-01 the account is locked after validation and before the fraud rules read its history")
+    void accountIsLockedBeforeTheFraudRules() {
+        when(engine.evaluate(any())).thenReturn(new FraudAssessment(List.of()));
+
+        service.process(request);
+
+        InOrder order = inOrder(validator, transactions, engine);
+        order.verify(validator).validate(request);
+        order.verify(transactions).lockAccount(1L);
+        order.verify(engine).evaluate(any());
+        order.verify(transactions).save(any(BankTransaction.class));
     }
 
     @Test

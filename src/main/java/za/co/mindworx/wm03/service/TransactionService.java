@@ -78,6 +78,8 @@ public class TransactionService {
      * Validates, checks for fraud, stores and returns a new transaction (US-01, EP-02). Everything
      * happens in one database transaction, so a failure part way leaves nothing behind. The fraud
      * rules run before the insert, so the account history they read does not include the new row.
+     * Before the rules run the account is locked until commit (BUG-01), so two transactions on the
+     * same account are checked one after the other and each one counts the other.
      * A flagged transaction is still stored and returned with 201 (WA0101 Q-05), together with
      * the alert raised for it (US-11). The transaction and the alert each get an audit row in the
      * same database transaction (US-15).
@@ -89,6 +91,7 @@ public class TransactionService {
     @Transactional
     public TransactionResponse process(TransactionRequest request) {
         ValidatedTransaction valid = validator.validate(request);
+        transactions.lockAccount(valid.account().getAccountId());
         String reference = REFERENCE_PREFIX + transactions.nextReferenceNumber();
         BankTransaction tx = new BankTransaction(reference, valid.account(), valid.transactionType(),
                 valid.channel(), valid.location(), request.transactionDate(), request.amountZar().setScale(2));
