@@ -13,7 +13,9 @@ Agreed with the workplace mentor in WA0102.01 (Teams call of 10 August 2026).
 | Epic (WA0103 feature work) | feature/EP-xx-short-name | feature/EP-01-transaction-processing |
 | Story | feature/US-xx-short-name | feature/US-01-submit-transaction |
 | Work activity setup | feature/WA01xx-short-name | feature/WA0102-environment-setup |
-| Bug fix | fix/short-name | fix/velocity-window-boundary |
+| Tests (WA0104) | test/WA0104-short-name | test/WA0104-unit-tests |
+| Build or tooling | chore/WA01xx-short-name | chore/WA0104-test-setup |
+| Bug fix | fix/BUG-xx-short-name | fix/BUG-01-velocity-race |
 | Documentation only | docs/short-name | docs/setup-guide-ports |
 
 ## Commit messages
@@ -41,4 +43,8 @@ The scope is the story or work activity. Example `feat(US-06) add velocity rule 
 ## Issues and the project board
 - One GitHub issue per user story (US-01 to US-16 are issues #1 to #16).
 - Labels are epic (EP-01 to EP-04), priority (must, should), type (story, bug) and points (1, 2, 3, 5).
+- From WA0104 every bug gets an issue from the Bug report template with the label bug and one severity label
+  (severity-high, severity-medium, severity-low). The bug ID BUG-xx goes in the title, the branch name
+  and the commit scope. A bug fix branch has a `test(BUG-xx)` commit with a failing test first, then the
+  `fix(BUG-xx)` commit. See docs/testing/test-plan.md section 5.
 - The GitHub Projects board has the columns Backlog, Ready, In progress, In review and Done.
