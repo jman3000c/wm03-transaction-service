@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import za.co.mindworx.wm03.service.BusinessRuleException;
 import za.co.mindworx.wm03.service.ErrorCode;
+import za.co.mindworx.wm03.service.NotFoundException;
 import za.co.mindworx.wm03.web.dto.ApiError;
 
 /**
@@ -61,6 +62,17 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(BusinessRuleException.class)
     public ResponseEntity<ApiError> unprocessable(BusinessRuleException ex) {
         return body(HttpStatus.UNPROCESSABLE_CONTENT, ex.getCode().name(), ex.getMessage(), List.of());
+    }
+
+    /**
+     * The resource in the URL does not exist (US-04, US-05).
+     *
+     * @param ex the exception
+     * @return 404 with the resource's error code
+     */
+    @ExceptionHandler(NotFoundException.class)
+    public ResponseEntity<ApiError> notFound(NotFoundException ex) {
+        return body(HttpStatus.NOT_FOUND, ex.getCode().name(), ex.getMessage(), List.of());
     }
 
     private ResponseEntity<ApiError> validationFailed(List<ApiError.FieldErrorDetail> fields) {

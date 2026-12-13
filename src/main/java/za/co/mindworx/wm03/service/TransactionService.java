@@ -64,6 +64,21 @@ public class TransactionService {
         return TransactionResponse.from(tx);
     }
 
+    /**
+     * Looks up one transaction by its SB reference (US-04).
+     *
+     * @param reference the SB reference
+     * @return the transaction
+     * @throws NotFoundException with TRANSACTION_NOT_FOUND when the reference is unknown
+     */
+    @Transactional(readOnly = true)
+    public TransactionResponse findByReference(String reference) {
+        BankTransaction tx = transactions.findWithDetailsByTransactionId(reference)
+                .orElseThrow(() -> new NotFoundException(ErrorCode.TRANSACTION_NOT_FOUND,
+                        "Transaction " + reference + " does not exist"));
+        return TransactionResponse.from(tx);
+    }
+
     private TransactionStatus status(String name) {
         return statuses.findByStatusName(name)
                 .orElseThrow(() -> new IllegalStateException("transaction_status row missing: " + name));
