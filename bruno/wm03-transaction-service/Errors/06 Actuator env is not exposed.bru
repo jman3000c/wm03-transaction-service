@@ -1,0 +1,24 @@
+meta {
+  name: 06 Actuator env is not exposed
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/actuator/env
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 404
+  res.body.code: eq NOT_FOUND
+  res.body.timestamp: isDefined
+  res.body.fieldErrors: isArray
+  res.body.trace: isUndefined
+  res.body.exception: isUndefined
+}
+
+docs {
+  NFR-08. Only /actuator/health is exposed.
+}

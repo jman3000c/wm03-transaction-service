@@ -1,0 +1,25 @@
+meta {
+  name: 01 Invalid alert status
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/v1/alerts?status=bogus
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 400
+  res.body.code: eq VALIDATION_FAILED
+  res.body.fieldErrors[0].field: eq status
+  res.body.timestamp: isDefined
+  res.body.fieldErrors: isArray
+  res.body.trace: isUndefined
+  res.body.exception: isUndefined
+}
+
+docs {
+  US-16. Found in the EP-03 review, Spring's default error body was returned before.
+}
