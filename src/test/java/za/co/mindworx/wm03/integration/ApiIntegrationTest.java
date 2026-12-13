@@ -186,6 +186,16 @@ class ApiIntegrationTest {
     }
 
     @Test
+    @DisplayName("BUG-04 spaces around text values are ignored, \"Durban \" is Durban")
+    void surroundingSpacesAreIgnored() throws Exception {
+        submit(" 4163100814 ", " EFT Payment", "Branch ", "Durban ", "2025-05-11T10:00:00", "250")
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.accountNumber").value("4163100814"))
+                .andExpect(jsonPath("$.transactionType").value("EFT Payment"))
+                .andExpect(jsonPath("$.city").value("Durban"));
+    }
+
+    @Test
     void accountListingIsNewestFirst() throws Exception {
         submit("4195899313", "Cash Deposit", "Branch", "Polokwane", "2026-10-02T08:00:00", "100").andExpect(status().isCreated());
 
