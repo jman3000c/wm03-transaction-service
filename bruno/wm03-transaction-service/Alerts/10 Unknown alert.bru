@@ -1,0 +1,26 @@
+meta {
+  name: 10 Unknown alert
+  type: http
+  seq: 10
+}
+
+patch {
+  url: {{baseUrl}}/api/v1/alerts/999999/close
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "outcome": "CLOSED_FRAUD"
+  }
+}
+
+assert {
+  res.status: eq 404
+  res.body.code: eq ALERT_NOT_FOUND
+}
+
+docs {
+  US-14.
+}

@@ -2,17 +2,20 @@ package za.co.mindworx.wm03.service;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import java.util.Map;
+
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import za.co.mindworx.wm03.domain.Account;
 import za.co.mindworx.wm03.domain.BankTransaction;
+import za.co.mindworx.wm03.domain.FraudAlert;
 import za.co.mindworx.wm03.domain.RiskLevel;
 import za.co.mindworx.wm03.domain.TransactionStatus;
 import za.co.mindworx.wm03.fraud.FraudAssessment;
 import za.co.mindworx.wm03.fraud.FraudDetectionEngine;
-import za.co.mindworx.wm03.fraud.RuleBreach;
 import za.co.mindworx.wm03.repository.AccountRepository;
 import za.co.mindworx.wm03.repository.BankTransactionRepository;
 import za.co.mindworx.wm03.repository.RiskLevelRepository;
@@ -37,6 +40,7 @@ public class TransactionService {
 
     private final TransactionValidator validator;
     private final FraudDetectionEngine engine;
+    private final AlertService alertService;
     private final BankTransactionRepository transactions;
     private final AccountRepository accounts;
     private final TransactionStatusRepository statuses;
@@ -45,15 +49,18 @@ public class TransactionService {
     /**
      * @param validator    business checks on the request
      * @param engine       runs the fraud rules
+     * @param alertService raises alerts and finds them for responses
      * @param transactions transaction reads, inserts and the reference sequence
      * @param accounts     account lookups for the account listing
      * @param statuses     transaction status lookups
      * @param riskLevels   risk level lookups
      */
-    public TransactionService(TransactionValidator validator, FraudDetectionEngine engine, BankTransactionRepository transactions,
+    public TransactionService(TransactionValidator validator, FraudDetectionEngine engine,
+            AlertService alertService, BankTransactionRepository transactions,
             AccountRepository accounts, TransactionStatusRepository statuses, RiskLevelRepository riskLevels) {
         this.validator = validator;
         this.engine = engine;
+        this.alertService = alertService;
         this.transactions = transactions;
         this.accounts = accounts;
         this.statuses = statuses;
@@ -64,7 +71,8 @@ public class TransactionService {
      * Validates, checks for fraud, stores and returns a new transaction (US-01, EP-02). Everything
      * happens in one database transaction, so a failure part way leaves nothing behind. The fraud
      * rules run before the insert, so the account history they read does not include the new row.
-     * A flagged transaction is still stored and returned with 201 (WA0101 Q-05).
+     * A flagged transaction is still stored and returned with 201 (WA0101 Q-05), together with
+     * the alert raised for it (US-11).
      *
      * @param request the request body, already checked by Bean Validation
      * @return the stored transaction with its new SB reference
@@ -75,17 +83,17 @@ public class TransactionService {
         ValidatedTransaction valid = validator.validate(request);
         String reference = REFERENCE_PREFIX + transactions.nextReferenceNumber();
         BankTransaction tx = new BankTransaction(reference, valid.account(), valid.transactionType(),
-                valid.channel(), valid.location(), request.transactionDate(), request.amountZar());
+                valid.channel(), valid.location(), request.transactionDate(), request.amountZar().setScale(2));
         FraudAssessment assessment = engine.evaluate(tx);
         tx.recordOutcome(status(assessment.statusName()), riskLevel(assessment.riskLevel()));
         transactions.save(tx);
+        FraudAlert alert = null;
         if (assessment.flagged()) {
-            log.info("Transaction {} flagged {} risk, rules {}", reference, assessment.riskLevel(),
-                    assessment.breaches().stream().map(RuleBreach::ruleCode).toList());
-        } else {
-            log.debug("Stored transaction {} on account {}", reference, request.accountNumber());
+            alert = alertService.raise(tx, assessment);
         }
-        return TransactionResponse.from(tx);
+        log.debug("Stored transaction {} on account {}, status {}", reference, request.accountNumber(),
+                assessment.statusName());
+        return TransactionResponse.from(tx, alert);
     }
 
     /**
@@ -100,7 +108,7 @@ public class TransactionService {
         BankTransaction tx = transactions.findWithDetailsByTransactionId(reference)
                 .orElseThrow(() -> new NotFoundException(ErrorCode.TRANSACTION_NOT_FOUND,
                         "Transaction " + reference + " does not exist"));
-        return TransactionResponse.from(tx);
+        return TransactionResponse.from(tx, alertService.findForTransaction(reference).orElse(null));
     }
 
     /**
@@ -118,9 +126,11 @@ public class TransactionService {
                 .orElseThrow(() -> new NotFoundException(ErrorCode.ACCOUNT_NOT_FOUND,
                         "Account " + accountNumber + " does not exist"));
         PageRequest pageRequest = PageRequest.of(page, Math.min(size, MAX_PAGE_SIZE));
-        return PageResponse.from(
-                transactions.findByAccountOrderByTransactionDateDescTransactionIdDesc(account, pageRequest),
-                TransactionResponse::from);
+        Page<BankTransaction> found =
+                transactions.findByAccountOrderByTransactionDateDescTransactionIdDesc(account, pageRequest);
+        Map<String, FraudAlert> alertsByReference = alertService.findForTransactions(found.getContent());
+        return PageResponse.from(found,
+                tx -> TransactionResponse.from(tx, alertsByReference.get(tx.getTransactionId())));
     }
 
     private TransactionStatus status(String name) {

@@ -1,0 +1,26 @@
+meta {
+  name: 04 Assign to unknown user
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{baseUrl}}/api/v1/alerts/{{alertId}}/assign
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "username": "no.such.user"
+  }
+}
+
+assert {
+  res.status: eq 404
+  res.body.code: eq USER_NOT_FOUND
+}
+
+docs {
+  US-13.
+}

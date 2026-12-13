@@ -1,0 +1,26 @@
+meta {
+  name: 05 Assign to user who is not an analyst
+  type: http
+  seq: 5
+}
+
+patch {
+  url: {{baseUrl}}/api/v1/alerts/{{alertId}}/assign
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "username": "ops.admin"
+  }
+}
+
+assert {
+  res.status: eq 422
+  res.body.code: eq USER_NOT_ANALYST
+}
+
+docs {
+  US-13. ops.admin has role ADMIN.
+}

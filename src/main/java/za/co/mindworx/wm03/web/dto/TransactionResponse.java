@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 import za.co.mindworx.wm03.domain.BankTransaction;
+import za.co.mindworx.wm03.domain.FraudAlert;
 
 /**
  * A transaction as returned by the API.
@@ -18,6 +19,7 @@ import za.co.mindworx.wm03.domain.BankTransaction;
  * @param amountZar       the amount in rand
  * @param status          Success or Flagged for new transactions, loaded history may also show Pending or Failed
  * @param riskLevel       Low, Medium or High
+ * @param alert           the fraud alert with the broken rules, null when the transaction was not flagged
  * @author MANDLA_JIANE
  */
 public record TransactionResponse(
@@ -30,16 +32,18 @@ public record TransactionResponse(
         LocalDateTime transactionDate,
         BigDecimal amountZar,
         String status,
-        String riskLevel) {
+        String riskLevel,
+        AlertSummary alert) {
 
     /**
      * Copies a transaction into a response. Must be called inside a database transaction because
      * the reference rows are loaded lazily.
      *
-     * @param tx the transaction
+     * @param tx    the transaction
+     * @param alert its alert, or null when it has none
      * @return the response body
      */
-    public static TransactionResponse from(BankTransaction tx) {
+    public static TransactionResponse from(BankTransaction tx, FraudAlert alert) {
         return new TransactionResponse(
                 tx.getTransactionId(),
                 tx.getAccount().getAccountNumber(),
@@ -50,6 +54,7 @@ public record TransactionResponse(
                 tx.getTransactionDate(),
                 tx.getAmountZar(),
                 tx.getStatus().getStatusName(),
-                tx.getRiskLevel().getLevelName());
+                tx.getRiskLevel().getLevelName(),
+                alert == null ? null : AlertSummary.from(alert));
     }
 }
