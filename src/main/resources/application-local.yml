@@ -1,0 +1,10 @@
+# Local developer profile. Activate with SPRING_PROFILES_ACTIVE=local (set in .vscode/launch.json and SETUP.md).
+management:
+  endpoint:
+    health:
+      show-details: always            # shows the database component on the laptop only
+
+logging:
+  level:
+    za.co.mindworx.wm03: DEBUG
+    com.zaxxer.hikari: INFO

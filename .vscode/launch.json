@@ -1,0 +1,13 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Wm03Application (local)",
+      "request": "launch",
+      "mainClass": "za.co.mindworx.wm03.Wm03Application",
+      "projectName": "wm03-transaction-service",
+      "env": { "SPRING_PROFILES_ACTIVE": "local" }
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+# WM03 WA0102.03 - application configuration (MANDLA_JIANE)
+# The database password is never stored in this file or in Git. Set DB_PASSWORD before starting the app.
+spring:
+  application:
+    name: wm03-transaction-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5434/wm03_txn}
+    username: ${DB_USERNAME:wm03_app}
+    password: ${DB_PASSWORD}
+    hikari:
+      pool-name: wm03-pool
+      maximum-pool-size: 5
+      connection-timeout: 5000        # fail within 5 seconds if PostgreSQL cannot be reached
+  jpa:
+    open-in-view: false               # no lazy loading during JSON rendering
+    hibernate:
+      ddl-auto: validate              # the SQL scripts own the schema, Hibernate only checks it (Q-11)
+
+server:
+  port: ${APP_PORT:8080}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health               # only the health endpoint is exposed (Q-14, NFR-08)
+  endpoint:
+    health:
+      show-details: never             # details only in the local profile (mentor feedback W-03)
+
+# Fraud rule time windows agreed in WA0101 (Q-03, Q-04). Thresholds stay in the fraud_rule table.
+fraud:
+  velocity-window-minutes: 10
+  location-window-minutes: 60
+  future-tolerance-minutes: 5
