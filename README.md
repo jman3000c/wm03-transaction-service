@@ -14,7 +14,7 @@ class diagram v1.0, user stories US-01 to US-16).
 | Framework | Spring Boot 4.1 (Web MVC, Data JPA, Validation, Actuator) |
 | Build | Maven, through the Maven Wrapper (mvnw) |
 | Database | PostgreSQL 16 on port 5434, database wm03_txn, managed in DBeaver |
-| Tests | JUnit Jupiter and Mockito (spring-boot-starter-test), MockMvc |
+| Tests | JUnit Jupiter and Mockito (spring-boot-starter-test), MockMvc, JaCoCo coverage |
 | Manual API calls | Bruno, collection in bruno/ |
 | Version control | Git and GitHub, GitHub flow with pull request reviews |
 | IDE | VS Code |
@@ -101,6 +101,20 @@ Every error has the same body: `timestamp`, `status`, `code`, `message` and `fie
 | 415 | UNSUPPORTED_MEDIA_TYPE |
 | 422 | UNKNOWN_ACCOUNT, ACCOUNT_INACTIVE, UNKNOWN_TRANSACTION_TYPE, UNKNOWN_CHANNEL, UNKNOWN_CITY, INVALID_TYPE_CHANNEL, FUTURE_DATE, USER_NOT_ANALYST, ALERT_ALREADY_CLOSED |
 | 500 | INTERNAL_ERROR, details in the application log only |
+
+## Testing
+`.\mvnw.cmd clean verify` runs all 139 tests against the local database and fails below 90% line or 80%
+branch coverage. The coverage report is `target/site/jacoco/index.html`.
+
+| Document | Content |
+|---|---|
+| [docs/testing/test-plan.md](docs/testing/test-plan.md) | Test levels, environment, defect process, schedule |
+| [docs/testing/bug-log.md](docs/testing/bug-log.md) | BUG-01 to BUG-04, root cause, fix and retest |
+| [docs/testing/regression-checklist.md](docs/testing/regression-checklist.md) | Checks to run before every merge |
+| [docs/testing/test-summary-report.md](docs/testing/test-summary-report.md) | Results of WA0104 |
+
+`ConcurrencyIntegrationTest` and `NonFunctionalIntegrationTest` commit rows dated 2022 and 2023, because
+wm03_app has no DELETE grant. Alerts they raise are closed as false positives.
 
 ## Ways of working
 Branching, commit messages and reviews are described in [CONTRIBUTING.md](CONTRIBUTING.md).
