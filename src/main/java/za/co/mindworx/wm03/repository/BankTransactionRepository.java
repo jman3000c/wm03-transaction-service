@@ -59,4 +59,17 @@ public interface BankTransactionRepository extends JpaRepository<BankTransaction
      * @return the number of stored transactions in the window
      */
     long countByAccountAndTransactionDateBetween(Account account, LocalDateTime from, LocalDateTime to);
+
+    /**
+     * Finds the latest transaction of an account inside a time window, both ends included, with its
+     * location loaded. Used by the LOC_MISMATCH rule (US-07).
+     *
+     * @param account the account
+     * @param from    start of the window
+     * @param to      end of the window
+     * @return the latest transaction in the window, or empty when there is none
+     */
+    @EntityGraph(attributePaths = {"location"})
+    Optional<BankTransaction> findFirstByAccountAndTransactionDateBetweenOrderByTransactionDateDescTransactionIdDesc(
+            Account account, LocalDateTime from, LocalDateTime to);
 }
