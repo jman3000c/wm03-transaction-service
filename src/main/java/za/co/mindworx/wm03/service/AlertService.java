@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
@@ -14,15 +15,17 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import za.co.mindworx.wm03.domain.AlertStatus;
 import za.co.mindworx.wm03.domain.BankTransaction;
 import za.co.mindworx.wm03.domain.FraudAlert;
 import za.co.mindworx.wm03.fraud.FraudAssessment;
 import za.co.mindworx.wm03.fraud.RuleBreach;
 import za.co.mindworx.wm03.repository.FraudAlertRepository;
 import za.co.mindworx.wm03.repository.FraudRuleRepository;
+import za.co.mindworx.wm03.web.dto.AlertResponse;
 
 /**
- * Raises fraud alerts (EP-03).
+ * Raises and lists fraud alerts (EP-03).
  *
  * @author MANDLA_JIANE
  */
@@ -66,6 +69,19 @@ public class AlertService {
                 alert.getAlertId(), transaction.getTransactionId(), transaction.getAccount().getAccountNumber(),
                 assessment.riskLevel(), assessment.breaches().stream().map(RuleBreach::ruleCode).toList());
         return alert;
+    }
+
+    /**
+     * The alert queue (US-12), oldest first, at most {@value FraudAlertRepository#QUEUE_LIMIT}.
+     *
+     * @param status the status to list, OPEN for the work queue
+     * @return the alerts
+     */
+    @Transactional(readOnly = true)
+    public List<AlertResponse> listByStatus(AlertStatus status) {
+        return alerts.findTop100ByAlertStatusOrderByRaisedAtAscAlertIdAsc(status).stream()
+                .map(AlertResponse::from)
+                .toList();
     }
 
     /**

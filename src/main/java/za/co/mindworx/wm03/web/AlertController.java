@@ -1,0 +1,42 @@
+package za.co.mindworx.wm03.web;
+
+import java.util.List;
+
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import za.co.mindworx.wm03.domain.AlertStatus;
+import za.co.mindworx.wm03.service.AlertService;
+import za.co.mindworx.wm03.web.dto.AlertResponse;
+
+/**
+ * Fraud alert endpoints for the Fraud Monitoring Team (EP-03).
+ *
+ * @author MANDLA_JIANE
+ */
+@RestController
+@RequestMapping("/api/v1/alerts")
+public class AlertController {
+
+    private final AlertService service;
+
+    /**
+     * @param service the alert service
+     */
+    public AlertController(AlertService service) {
+        this.service = service;
+    }
+
+    /**
+     * The alert queue, oldest first, at most 100 (US-12).
+     *
+     * @param status OPEN (the default), INVESTIGATING, CLOSED_FRAUD or CLOSED_FALSE_POSITIVE
+     * @return the alerts
+     */
+    @GetMapping
+    public List<AlertResponse> list(@RequestParam(defaultValue = "OPEN") AlertStatus status) {
+        return service.listByStatus(status);
+    }
+}
