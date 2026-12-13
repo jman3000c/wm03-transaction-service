@@ -37,5 +37,17 @@ public enum ErrorCode {
     TRANSACTION_NOT_FOUND,
 
     /** 404, the account number in the path does not exist. */
-    ACCOUNT_NOT_FOUND
+    ACCOUNT_NOT_FOUND,
+
+    /** 404, no alert has the id in the path (US-13, US-14). */
+    ALERT_NOT_FOUND,
+
+    /** 404, the username in the assign request is not in app_user (US-13). */
+    USER_NOT_FOUND,
+
+    /** 422, the user exists but does not have role FRAUD_ANALYST (US-13). */
+    USER_NOT_ANALYST,
+
+    /** 422, the alert is already closed, so it cannot be assigned or closed again (US-13, US-14). */
+    ALERT_ALREADY_CLOSED
 }

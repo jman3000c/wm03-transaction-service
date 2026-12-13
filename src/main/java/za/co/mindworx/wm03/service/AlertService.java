@@ -16,16 +16,18 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import za.co.mindworx.wm03.domain.AlertStatus;
+import za.co.mindworx.wm03.domain.AppUser;
 import za.co.mindworx.wm03.domain.BankTransaction;
 import za.co.mindworx.wm03.domain.FraudAlert;
 import za.co.mindworx.wm03.fraud.FraudAssessment;
 import za.co.mindworx.wm03.fraud.RuleBreach;
+import za.co.mindworx.wm03.repository.AppUserRepository;
 import za.co.mindworx.wm03.repository.FraudAlertRepository;
 import za.co.mindworx.wm03.repository.FraudRuleRepository;
 import za.co.mindworx.wm03.web.dto.AlertResponse;
 
 /**
- * Raises and lists fraud alerts (EP-03).
+ * Raises, lists and assigns fraud alerts (EP-03).
  *
  * @author MANDLA_JIANE
  */
@@ -36,16 +38,20 @@ public class AlertService {
 
     private final FraudAlertRepository alerts;
     private final FraudRuleRepository rules;
+    private final AppUserRepository users;
     private final Clock clock;
 
     /**
      * @param alerts alert reads and writes
      * @param rules  gives rule references for the broken rule rows
+     * @param users  analyst lookups
      * @param clock  source of raised_at and resolved_at
      */
-    public AlertService(FraudAlertRepository alerts, FraudRuleRepository rules, Clock clock) {
+    public AlertService(FraudAlertRepository alerts, FraudRuleRepository rules, AppUserRepository users,
+            Clock clock) {
         this.alerts = alerts;
         this.rules = rules;
+        this.users = users;
         this.clock = clock;
     }
 
@@ -85,6 +91,32 @@ public class AlertService {
     }
 
     /**
+     * Assigns an alert to a fraud analyst and moves it to INVESTIGATING (US-13). An alert that is
+     * already INVESTIGATING can be given to another analyst.
+     *
+     * @param alertId  the alert id
+     * @param username the analyst's username
+     * @return the updated alert
+     * @throws NotFoundException     ALERT_NOT_FOUND or USER_NOT_FOUND
+     * @throws BusinessRuleException USER_NOT_ANALYST or ALERT_ALREADY_CLOSED
+     */
+    @Transactional
+    public AlertResponse assign(long alertId, String username) {
+        FraudAlert alert = load(alertId);
+        AppUser user = users.findByUsername(username)
+                .orElseThrow(() -> new NotFoundException(ErrorCode.USER_NOT_FOUND,
+                        "User " + username + " does not exist"));
+        if (!user.isFraudAnalyst()) {
+            throw new BusinessRuleException(ErrorCode.USER_NOT_ANALYST,
+                    "User " + username + " is not a fraud analyst");
+        }
+        requireNotClosed(alert);
+        alert.assignTo(user);
+        log.info("Alert {} assigned to {}", alertId, username);
+        return AlertResponse.from(alert);
+    }
+
+    /**
      * Finds the alert of one transaction (US-04).
      *
      * @param transactionId the SB reference
@@ -113,5 +145,18 @@ public class AlertService {
     /** PostgreSQL TIMESTAMP keeps microseconds, so the response shows what a later read returns. */
     private LocalDateTime now() {
         return LocalDateTime.now(clock).truncatedTo(ChronoUnit.MICROS);
+    }
+
+    private FraudAlert load(long alertId) {
+        return alerts.findWithDetailsByAlertId(alertId)
+                .orElseThrow(() -> new NotFoundException(ErrorCode.ALERT_NOT_FOUND,
+                        "Alert " + alertId + " does not exist"));
+    }
+
+    private void requireNotClosed(FraudAlert alert) {
+        if (alert.getAlertStatus().isClosed()) {
+            throw new BusinessRuleException(ErrorCode.ALERT_ALREADY_CLOSED,
+                    "Alert " + alert.getAlertId() + " is already " + alert.getAlertStatus());
+        }
     }
 }
