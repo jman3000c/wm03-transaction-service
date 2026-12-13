@@ -10,6 +10,7 @@ Agreed with the workplace mentor in WA0102.01 (Teams call of 10 August 2026).
 
 | Branch type | Pattern | Example |
 |---|---|---|
+| Epic (WA0103 feature work) | feature/EP-xx-short-name | feature/EP-01-transaction-processing |
 | Story | feature/US-xx-short-name | feature/US-01-submit-transaction |
 | Work activity setup | feature/WA01xx-short-name | feature/WA0102-environment-setup |
 | Bug fix | fix/short-name | fix/velocity-window-boundary |
@@ -32,7 +33,10 @@ The scope is the story or work activity. Example `feat(US-06) add velocity rule 
 - Title in the same format as a commit message, for example `feat(US-01) submit a transaction`.
 - Fill in the template, including `Closes #n` so the issue closes when the pull request merges.
 - One approval from the mentor and a passing local `mvnw verify` are needed before merging.
-- Merge with squash merge, so main has one commit per story.
+- Merge with squash merge, so main has one commit per pull request.
+- WA0103 feature work uses one pull request per epic (agreed with the mentor on 24 August 2026).
+  Inside the branch there is still at least one commit per story, and the pull request lists
+  `Closes #n` for every story it delivers, so each issue closes on merge.
 
 ## Issues and the project board
 - One GitHub issue per user story (US-01 to US-16 are issues #1 to #16).
