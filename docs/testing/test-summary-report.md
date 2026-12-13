@@ -50,7 +50,7 @@ See [bug-log.md](bug-log.md).
 
 | NFR | Result |
 |---|---|
-| NFR-01 under 500 ms | 50 warm POSTs over HTTP, p95 33 ms, max 35 ms. First request after start 545 ms, logged but not counted (R-11, agreed 16 Oct) |
+| NFR-01 under 500 ms | 50 warm POSTs over HTTP on the laptop, p95 47 ms, max 64 ms, mean 23.1 ms. First request after start 118 ms, logged but not counted (R-11, agreed 16 Oct) |
 | NFR-03 rule and service tests | Every rule and service class has a test class with pass, fail and boundary cases |
 | NFR-04 no password in Git | Checked in M3 |
 | NFR-05 least privilege | `EnvironmentSmokeTest` asserts current_user is wm03_app. The new row lock works with the existing column UPDATE grant |
