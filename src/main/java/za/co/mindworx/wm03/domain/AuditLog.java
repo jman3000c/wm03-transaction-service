@@ -62,6 +62,8 @@ public class AuditLog {
     }
 
     /**
+     * Creates the audit log.
+     *
      * @param userId     the staff user who made the change, null for system actions
      * @param entityName the table that changed, for example bank_transaction
      * @param entityKey  the key of the changed row
@@ -81,42 +83,74 @@ public class AuditLog {
         this.loggedAt = loggedAt;
     }
 
-    /** @return the surrogate key */
+    /**
+     * Returns the surrogate key.
+     *
+     * @return the surrogate key
+     */
     public Long getAuditId() {
         return auditId;
     }
 
-    /** @return the staff user, null for system actions */
+    /**
+     * Returns the staff user, null for system actions.
+     *
+     * @return the staff user, null for system actions
+     */
     public Long getUserId() {
         return userId;
     }
 
-    /** @return the table that changed */
+    /**
+     * Returns the table that changed.
+     *
+     * @return the table that changed
+     */
     public String getEntityName() {
         return entityName;
     }
 
-    /** @return the key of the changed row */
+    /**
+     * Returns the key of the changed row.
+     *
+     * @return the key of the changed row
+     */
     public String getEntityKey() {
         return entityKey;
     }
 
-    /** @return INSERT or UPDATE */
+    /**
+     * Returns INSERT or UPDATE.
+     *
+     * @return INSERT or UPDATE
+     */
     public AuditAction getAction() {
         return action;
     }
 
-    /** @return the old values as JSON, null for an insert */
+    /**
+     * Returns the old values as JSON, null for an insert.
+     *
+     * @return the old values as JSON, null for an insert
+     */
     public String getOldValue() {
         return oldValue;
     }
 
-    /** @return the new values as JSON */
+    /**
+     * Returns the new values as JSON.
+     *
+     * @return the new values as JSON
+     */
     public String getNewValue() {
         return newValue;
     }
 
-    /** @return when the change was made */
+    /**
+     * Returns when the change was made.
+     *
+     * @return when the change was made
+     */
     public LocalDateTime getLoggedAt() {
         return loggedAt;
     }

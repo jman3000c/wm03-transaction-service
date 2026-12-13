@@ -35,6 +35,8 @@ public class AuditService {
     private final Clock clock;
 
     /**
+     * Creates the audit service.
+     *
      * @param logs       inserts the rows
      * @param jsonMapper the application's Jackson mapper, so audit JSON matches the API JSON
      * @param clock      source of logged_at

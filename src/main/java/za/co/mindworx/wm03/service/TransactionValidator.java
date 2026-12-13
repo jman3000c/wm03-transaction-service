@@ -53,6 +53,8 @@ public class TransactionValidator {
     private final FraudProperties properties;
 
     /**
+     * Creates the transaction validator.
+     *
      * @param accounts   account lookups
      * @param types      transaction type lookups
      * @param channels   channel lookups

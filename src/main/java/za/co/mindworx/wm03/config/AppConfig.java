@@ -15,6 +15,10 @@ import org.springframework.context.annotation.Configuration;
 @EnableConfigurationProperties(FraudProperties.class)
 public class AppConfig {
 
+    /** Created by Spring. */
+    public AppConfig() {
+    }
+
     /**
      * The clock used for every "now" in the service. Classes take it as a constructor argument
      * instead of calling {@code LocalDateTime.now()}, so WA0104 unit tests can fix the time.

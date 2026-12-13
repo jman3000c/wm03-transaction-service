@@ -46,6 +46,8 @@ public class AlertService {
     private final Clock clock;
 
     /**
+     * Creates the alert service.
+     *
      * @param alerts       alert reads and writes
      * @param rules        gives rule references for the broken rule rows
      * @param users        analyst lookups

@@ -28,6 +28,8 @@ public class FraudDetectionEngine {
     private final FraudRuleRepository rules;
 
     /**
+     * Creates the fraud detection engine.
+     *
      * @param checks every {@link FraudRuleCheck} component, collected by Spring
      * @param rules  reads the rule rows
      */

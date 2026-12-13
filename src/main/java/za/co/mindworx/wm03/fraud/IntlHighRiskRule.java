@@ -24,6 +24,10 @@ public class IntlHighRiskRule implements FraudRuleCheck {
 
     private static final Logger log = LoggerFactory.getLogger(IntlHighRiskRule.class);
 
+    /** Created by Spring, the rule needs no collaborators. */
+    public IntlHighRiskRule() {
+    }
+
     @Override
     public String ruleCode() {
         return CODE;

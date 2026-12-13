@@ -31,6 +31,8 @@ public class TransactionController {
     private final TransactionService service;
 
     /**
+     * Creates the transaction controller.
+     *
      * @param service the transaction service
      */
     public TransactionController(TransactionService service) {

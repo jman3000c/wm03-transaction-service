@@ -13,6 +13,8 @@ import za.co.mindworx.wm03.domain.FraudRule;
 public interface FraudRuleCheck {
 
     /**
+     * Returns the rule code this check implements.
+     *
      * @return the {@code fraud_rule.rule_code} this check implements, for example VEL_LIMIT
      */
     String ruleCode();

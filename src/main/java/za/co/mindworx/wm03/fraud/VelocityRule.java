@@ -36,6 +36,8 @@ public class VelocityRule implements FraudRuleCheck {
     private final FraudProperties properties;
 
     /**
+     * Creates the velocity rule.
+     *
      * @param transactions counts the account's recent transactions
      * @param properties   holds the window length
      */

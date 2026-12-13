@@ -49,6 +49,8 @@ public class GlobalExceptionHandler {
     private final Clock clock;
 
     /**
+     * Creates the global exception handler.
+     *
      * @param clock source of the error timestamp
      */
     public GlobalExceptionHandler(Clock clock) {

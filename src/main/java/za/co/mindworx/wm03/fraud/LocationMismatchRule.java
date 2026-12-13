@@ -30,6 +30,8 @@ public class LocationMismatchRule implements FraudRuleCheck {
     private final FraudProperties properties;
 
     /**
+     * Creates the location mismatch rule.
+     *
      * @param transactions finds the account's previous transaction
      * @param properties   holds the window length
      */

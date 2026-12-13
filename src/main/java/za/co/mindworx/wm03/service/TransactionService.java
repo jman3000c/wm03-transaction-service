@@ -50,6 +50,8 @@ public class TransactionService {
     private final RiskLevelRepository riskLevels;
 
     /**
+     * Creates the transaction service.
+     *
      * @param validator    business checks on the request
      * @param engine       runs the fraud rules
      * @param alertService raises alerts and finds them for responses

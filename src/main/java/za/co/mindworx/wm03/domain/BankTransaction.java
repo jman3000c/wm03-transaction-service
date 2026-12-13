@@ -111,59 +111,103 @@ public class BankTransaction implements Persistable<String> {
         this.newEntity = false;
     }
 
-    /** @return the SB reference */
+    /**
+     * Returns the SB reference.
+     *
+     * @return the SB reference
+     */
     @Override
     public String getId() {
         return transactionId;
     }
 
-    /** @return true until the row has been inserted or loaded */
+    /**
+     * Returns true until the row has been inserted or loaded.
+     *
+     * @return true until the row has been inserted or loaded
+     */
     @Override
     public boolean isNew() {
         return newEntity;
     }
 
-    /** @return the SB reference */
+    /**
+     * Returns the SB reference.
+     *
+     * @return the SB reference
+     */
     public String getTransactionId() {
         return transactionId;
     }
 
-    /** @return the account the transaction is posted against */
+    /**
+     * Returns the account the transaction is posted against.
+     *
+     * @return the account the transaction is posted against
+     */
     public Account getAccount() {
         return account;
     }
 
-    /** @return the transaction type */
+    /**
+     * Returns the transaction type.
+     *
+     * @return the transaction type
+     */
     public TransactionType getTransactionType() {
         return transactionType;
     }
 
-    /** @return the channel */
+    /**
+     * Returns the channel.
+     *
+     * @return the channel
+     */
     public Channel getChannel() {
         return channel;
     }
 
-    /** @return the city */
+    /**
+     * Returns the city.
+     *
+     * @return the city
+     */
     public Location getLocation() {
         return location;
     }
 
-    /** @return Success or Flagged for transactions made through the API */
+    /**
+     * Returns Success or Flagged for transactions made through the API.
+     *
+     * @return Success or Flagged for transactions made through the API
+     */
     public TransactionStatus getStatus() {
         return status;
     }
 
-    /** @return Low, Medium or High */
+    /**
+     * Returns Low, Medium or High.
+     *
+     * @return Low, Medium or High
+     */
     public RiskLevel getRiskLevel() {
         return riskLevel;
     }
 
-    /** @return when the customer made the transaction */
+    /**
+     * Returns when the customer made the transaction.
+     *
+     * @return when the customer made the transaction
+     */
     public LocalDateTime getTransactionDate() {
         return transactionDate;
     }
 
-    /** @return the amount in rand */
+    /**
+     * Returns the amount in rand.
+     *
+     * @return the amount in rand
+     */
     public BigDecimal getAmountZar() {
         return amountZar;
     }

@@ -54,22 +54,38 @@ public class FraudAlertRule {
         this.observedValue = observedValue;
     }
 
-    /** @return the composite key */
+    /**
+     * Returns the composite key.
+     *
+     * @return the composite key
+     */
     public FraudAlertRuleId getId() {
         return id;
     }
 
-    /** @return the owning alert */
+    /**
+     * Returns the owning alert.
+     *
+     * @return the owning alert
+     */
     public FraudAlert getAlert() {
         return alert;
     }
 
-    /** @return the broken rule */
+    /**
+     * Returns the broken rule.
+     *
+     * @return the broken rule
+     */
     public FraudRule getRule() {
         return rule;
     }
 
-    /** @return the measured value, see {@code RuleBreach} for what it means per rule */
+    /**
+     * Returns the measured value, see {@code RuleBreach} for what it means per rule.
+     *
+     * @return the measured value, see {@code RuleBreach} for what it means per rule
+     */
     public BigDecimal getObservedValue() {
         return observedValue;
     }

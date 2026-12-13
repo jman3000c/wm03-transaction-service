@@ -38,17 +38,29 @@ public class TransactionType {
     protected TransactionType() {
     }
 
-    /** @return the surrogate key */
+    /**
+     * Returns the surrogate key.
+     *
+     * @return the surrogate key
+     */
     public Short getTransactionTypeId() {
         return transactionTypeId;
     }
 
-    /** @return the display name, unique */
+    /**
+     * Returns the display name, unique.
+     *
+     * @return the display name, unique
+     */
     public String getTypeName() {
         return typeName;
     }
 
-    /** @return DR for money out of the account, CR for money in */
+    /**
+     * Returns DR for money out of the account, CR for money in.
+     *
+     * @return DR for money out of the account, CR for money in
+     */
     public String getDirection() {
         return direction;
     }
