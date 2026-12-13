@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 
 import za.co.mindworx.wm03.service.TransactionService;
@@ -27,6 +28,13 @@ import za.co.mindworx.wm03.web.dto.TransactionResponse;
 @RestController
 @RequestMapping("/api/v1")
 public class TransactionController {
+
+    /**
+     * Highest page number accepted (BUG-02). Page times size must stay below Integer.MAX_VALUE for
+     * the database offset, and size is at most 100, so 1 000 000 is safe and far above any real
+     * account history.
+     */
+    static final long MAX_PAGE = 1_000_000;
 
     private final TransactionService service;
 
@@ -70,11 +78,11 @@ public class TransactionController {
      * @param page          page number, starting at 0
      * @param size          page size, default 20, values above 100 are capped at 100
      * @return one page of transactions, 404 with ACCOUNT_NOT_FOUND for an unknown account, 400 for
-     *         a negative page or a size below 1
+     *         a negative page, a page above 1 000 000 or a size below 1
      */
     @GetMapping("/accounts/{accountNumber}/transactions")
     public PageResponse<TransactionResponse> listForAccount(@PathVariable String accountNumber,
-            @RequestParam(defaultValue = "0") @Min(0) int page,
+            @RequestParam(defaultValue = "0") @Min(0) @Max(MAX_PAGE) int page,
             @RequestParam(defaultValue = "20") @Min(1) int size) {
         return service.listForAccount(accountNumber, page, size);
     }
