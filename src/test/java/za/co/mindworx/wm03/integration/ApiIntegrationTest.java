@@ -176,6 +176,16 @@ class ApiIntegrationTest {
     }
 
     @Test
+    @DisplayName("BUG-02 a page number too big for the database offset gives 400, not 500")
+    void hugePageNumberIsRefused() throws Exception {
+        mvc.perform(get("/api/v1/accounts/4163100814/transactions?page=2147483647&size=100"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
+                .andExpect(jsonPath("$.fieldErrors[0].field").value("page"))
+                .andExpect(jsonPath("$.fieldErrors[0].message").value("must be less than or equal to 1000000"));
+    }
+
+    @Test
     void accountListingIsNewestFirst() throws Exception {
         submit("4195899313", "Cash Deposit", "Branch", "Polokwane", "2026-10-02T08:00:00", "100").andExpect(status().isCreated());
 
