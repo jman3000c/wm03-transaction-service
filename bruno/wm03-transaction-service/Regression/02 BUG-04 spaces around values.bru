@@ -1,0 +1,43 @@
+meta {
+  name: 02 BUG-04 spaces around values
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/v1/transactions
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "accountNumber": " 4163100814",
+    "transactionType": " EFT Payment",
+    "channel": "Branch ",
+    "city": "Durban ",
+    "transactionDate": "{{spaceTxDate}}",
+    "amountZar": 120.00
+  }
+}
+
+script:pre-request {
+  // Random past day so no fraud rule breaks on a second run.
+  const daysAgo = 30 + Math.floor(Math.random() * 300);
+  const d = new Date(Date.now() - daysAgo * 86400000);
+  d.setUTCHours(9, 0, 0, 0);
+  bru.setVar("spaceTxDate", d.toISOString().slice(0, 19));
+}
+
+assert {
+  res.status: eq 201
+  res.body.accountNumber: eq "4163100814"
+  res.body.transactionType: eq EFT Payment
+  res.body.channel: eq Branch
+  res.body.city: eq Durban
+}
+
+docs {
+  BUG-04, found in the QA session of 14 October. "Durban " returned 422 UNKNOWN_CITY and
+  " 4163100814" returned 400 before the fix.
+}

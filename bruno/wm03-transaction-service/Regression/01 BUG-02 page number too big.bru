@@ -1,0 +1,22 @@
+meta {
+  name: 01 BUG-02 page number too big
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/api/v1/accounts/4163100814/transactions?page=2147483647&size=100
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 400
+  res.body.code: eq VALIDATION_FAILED
+  res.body.fieldErrors[0].field: eq page
+  res.body.fieldErrors[0].message: eq must be less than or equal to 1000000
+}
+
+docs {
+  BUG-02. Returned 500 INTERNAL_ERROR before the fix, Spring Data refused the database offset.
+}

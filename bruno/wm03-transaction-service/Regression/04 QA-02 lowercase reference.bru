@@ -1,0 +1,21 @@
+meta {
+  name: 04 QA-02 lowercase reference
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/v1/transactions/sb200000
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 404
+  res.body.code: eq TRANSACTION_NOT_FOUND
+}
+
+docs {
+  QA-02, raised in the QA session of 14 October and closed as not a defect. References are made by
+  the server as SB plus the sequence number (WA0101 Q-01) and are matched exactly.
+}
