@@ -65,6 +65,7 @@ In DBeaver, connect to PostgreSQL 16 on localhost port 5434 as postgres and run 
 6. `04_wm03_additions.sql`
 7. `05_create_app_role.sql`, after replacing CHANGE_ME with your own password
 8. `06_verify_database.sql`, every row must show PASS
+9. `07_wm03_test_accounts.sql`, adds closed account 4199000001 for the Bruno ACCOUNT_INACTIVE request (WA0103)
 
 Script 05 must run after 04, because it grants rights on the sequence that 04 creates (finding W-04).
 
