@@ -1,0 +1,31 @@
+meta {
+  name: 03 Inactive account
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/v1/transactions
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "accountNumber": "4199000001",
+    "transactionType": "ATM Withdrawal",
+    "channel": "ATM",
+    "city": "Durban",
+    "transactionDate": "2026-08-24T10:15:00",
+    "amountZar": 100.00
+  }
+}
+
+assert {
+  res.status: eq 422
+  res.body.code: eq ACCOUNT_INACTIVE
+}
+
+docs {
+  US-03. Needs closed account 4199000001 from script 07_wm03_test_accounts.sql.
+}

@@ -1,0 +1,32 @@
+meta {
+  name: 02 Missing and invalid fields
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/v1/transactions
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "transactionType": "EFT Payment",
+    "channel": "",
+    "city": "Durban",
+    "transactionDate": "2026-08-24T10:15:00",
+    "amountZar": 0
+  }
+}
+
+assert {
+  res.status: eq 400
+  res.body.code: eq VALIDATION_FAILED
+  res.body.fieldErrors: length 3
+}
+
+docs {
+  US-02. accountNumber missing, channel blank and amountZar 0.
+  All three fields are listed in fieldErrors, not only the first.
+}
