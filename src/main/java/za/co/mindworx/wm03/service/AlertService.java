@@ -196,9 +196,12 @@ public class AlertService {
     }
 
     private FraudAlert load(long alertId) {
-        return alerts.findWithDetailsByAlertId(alertId)
-                .orElseThrow(() -> new NotFoundException(ErrorCode.ALERT_NOT_FOUND,
-                        "Alert " + alertId + " does not exist"));
+        alerts.lockByAlertId(alertId).orElseThrow(() -> alertNotFound(alertId));
+        return alerts.findWithDetailsByAlertId(alertId).orElseThrow(() -> alertNotFound(alertId));
+    }
+
+    private static NotFoundException alertNotFound(long alertId) {
+        return new NotFoundException(ErrorCode.ALERT_NOT_FOUND, "Alert " + alertId + " does not exist");
     }
 
     private void requireNotClosed(FraudAlert alert) {
