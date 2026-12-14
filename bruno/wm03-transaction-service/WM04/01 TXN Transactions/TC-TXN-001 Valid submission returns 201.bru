@@ -1,0 +1,57 @@
+meta {
+  name: TC-TXN-001 Valid submission returns 201
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/v1/transactions
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "accountNumber": "4204000001",
+    "transactionType": "EFT Payment",
+    "channel": "Mobile App",
+    "city": "Durban",
+    "transactionDate": "{{d_TXN001}}",
+    "amountZar": 1500.50
+  }
+}
+
+script:pre-request {
+  const p = n => String(n).padStart(2, '0');
+  const fmt = d => d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+  // Random past day so every run starts on clean account history
+  const b = new Date();
+  b.setDate(b.getDate() - (30 + Math.floor(Math.random() * 300)));
+  b.setHours(8, Math.floor(Math.random() * 480), 0, 0);
+  bru.setVar('base_TXN001', b.getTime());
+  bru.setVar('d_TXN001', fmt(new Date(Number(bru.getVar('base_TXN001')) + 0 * 60000)));
+}
+
+vars:post-response {
+  ref_TXN001: res.body.reference
+}
+
+assert {
+  res.status: eq 201
+  res.body.status: eq Success
+  res.body.riskLevel: eq Low
+  res.body.alert: isNull
+}
+
+tests {
+  test("Reference format SB plus 6 to 8 digits", function() {
+    expect(/^SB[0-9]{6,8}$/.test(res.getBody().reference)).to.equal(true);
+  });
+  test("Location header points at the new transaction", function() {
+    expect(res.getHeader('location') === '/api/v1/transactions/' + res.getBody().reference).to.equal(true);
+  });
+}
+
+docs {
+  TC-TXN-001, US-01. Saves ref_TXN001 for TC-TXN-002 and TC-AUD-001.
+}

@@ -1,0 +1,53 @@
+meta {
+  name: TC-FRD-009 R25 000.01 breaks HIGH_AMOUNT
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/api/v1/transactions
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "accountNumber": "4204000019",
+    "transactionType": "EFT Payment",
+    "channel": "Branch",
+    "city": "Pretoria",
+    "transactionDate": "{{d_FRD009}}",
+    "amountZar": 25000.01
+  }
+}
+
+script:pre-request {
+  const p = n => String(n).padStart(2, '0');
+  const fmt = d => d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+  // Random past day so every run starts on clean account history
+  const b = new Date();
+  b.setDate(b.getDate() - (30 + Math.floor(Math.random() * 300)));
+  b.setHours(8, Math.floor(Math.random() * 480), 0, 0);
+  bru.setVar('base_FRD009', b.getTime());
+  bru.setVar('d_FRD009', fmt(new Date(Number(bru.getVar('base_FRD009')) + 0 * 60000)));
+}
+
+vars:post-response {
+  ref_FRD009: res.body.reference
+}
+
+assert {
+  res.status: eq 201
+  res.body.status: eq Flagged
+  res.body.riskLevel: eq Medium
+}
+
+tests {
+  test("HIGH_AMOUNT with observed value 25000.01", function() {
+    expect(res.getBody().alert.rules.some(r => r.ruleCode === 'HIGH_AMOUNT' && Number(r.observedValue) === 25000.01)).to.equal(true);
+  });
+}
+
+docs {
+  TC-FRD-009, US-08.
+}

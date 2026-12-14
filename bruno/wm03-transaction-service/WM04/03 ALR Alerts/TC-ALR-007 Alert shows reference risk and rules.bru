@@ -1,0 +1,25 @@
+meta {
+  name: TC-ALR-007 Alert shows reference risk and rules
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/api/v1/alerts?status=OPEN
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}
+
+tests {
+  test("Alert of TC-ALR-001 listed with its fields", function() {
+    expect(res.getBody().some(a => a.alertId === Number(bru.getVar('alert_ALR001')) && a.transactionReference === bru.getVar('ref_ALR001') && a.riskLevel === 'Medium' && a.rules.some(r => r.ruleCode === 'HIGH_AMOUNT'))).to.equal(true);
+  });
+}
+
+docs {
+  TC-ALR-007, US-12.
+}

@@ -1,0 +1,30 @@
+meta {
+  name: TC-TXN-002 Row stored with the values sent
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/v1/transactions/{{ref_TXN001}}
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body.accountNumber: eq "4204000001"
+  res.body.city: eq Durban
+}
+
+tests {
+  test("Amount 1500.50 stored", function() {
+    expect(Number(res.getBody().amountZar) === 1500.5).to.equal(true);
+  });
+  test("Type and channel stored", function() {
+    expect(res.getBody().transactionType === 'EFT Payment' && res.getBody().channel === 'Mobile App').to.equal(true);
+  });
+}
+
+docs {
+  TC-TXN-002, US-01. Database part is query Q-TXN-002.
+}

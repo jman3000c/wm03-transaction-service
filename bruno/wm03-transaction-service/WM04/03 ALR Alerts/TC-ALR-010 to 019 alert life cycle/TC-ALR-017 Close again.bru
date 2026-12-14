@@ -1,0 +1,26 @@
+meta {
+  name: TC-ALR-017 Close again
+  type: http
+  seq: 11
+}
+
+patch {
+  url: {{baseUrl}}/api/v1/alerts/{{alert_B}}/close
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "outcome": "CLOSED_FRAUD"
+  }
+}
+
+assert {
+  res.status: eq 422
+  res.body.code: eq ALERT_ALREADY_CLOSED
+}
+
+docs {
+  TC-ALR-017, US-14.
+}

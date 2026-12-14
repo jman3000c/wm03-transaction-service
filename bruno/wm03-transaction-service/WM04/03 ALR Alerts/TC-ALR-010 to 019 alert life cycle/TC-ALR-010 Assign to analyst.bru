@@ -1,0 +1,27 @@
+meta {
+  name: TC-ALR-010 Assign to analyst
+  type: http
+  seq: 4
+}
+
+patch {
+  url: {{baseUrl}}/api/v1/alerts/{{alert_A}}/assign
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "username": "analyst.one"
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.alertStatus: eq INVESTIGATING
+  res.body.assignedTo: eq analyst.one
+}
+
+docs {
+  TC-ALR-010, US-13.
+}

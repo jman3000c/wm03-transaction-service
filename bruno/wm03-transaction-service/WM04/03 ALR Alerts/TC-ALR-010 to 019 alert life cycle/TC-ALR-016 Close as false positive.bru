@@ -1,0 +1,28 @@
+meta {
+  name: TC-ALR-016 Close as false positive
+  type: http
+  seq: 9
+}
+
+patch {
+  url: {{baseUrl}}/api/v1/alerts/{{alert_B}}/close
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "outcome": "CLOSED_FALSE_POSITIVE"
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.alertStatus: eq CLOSED_FALSE_POSITIVE
+  res.body.resolvedAt: isString
+  res.body.assignedTo: isNull
+}
+
+docs {
+  TC-ALR-016, US-14.
+}

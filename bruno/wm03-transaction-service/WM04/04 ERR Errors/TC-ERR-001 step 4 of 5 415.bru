@@ -1,0 +1,31 @@
+meta {
+  name: TC-ERR-001 step 4 of 5 415
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/v1/transactions
+  body: text
+  auth: none
+}
+
+headers {
+  Content-Type: text/plain
+}
+
+body:text {
+  plain text
+}
+
+assert {
+  res.status: eq 415
+  res.body.code: eq UNSUPPORTED_MEDIA_TYPE
+}
+
+tests {
+  test("Body has timestamp, status, code, message and fieldErrors", function() {
+    expect(['timestamp','status','code','message','fieldErrors'].every(k => k in res.getBody()) && Array.isArray(res.getBody().fieldErrors)).to.equal(true);
+  });
+}
+

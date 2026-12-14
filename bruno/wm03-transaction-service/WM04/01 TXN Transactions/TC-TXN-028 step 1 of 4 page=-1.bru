@@ -1,0 +1,23 @@
+meta {
+  name: TC-TXN-028 step 1 of 4 page=-1
+  type: http
+  seq: 41
+}
+
+get {
+  url: {{baseUrl}}/api/v1/accounts/4204000099/transactions?page=-1
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 400
+  res.body.code: eq VALIDATION_FAILED
+}
+
+tests {
+  test("fieldErrors names page", function() {
+    expect(['page'].every(f => res.getBody().fieldErrors.map(e => e.field).includes(f))).to.equal(true);
+  });
+}
+

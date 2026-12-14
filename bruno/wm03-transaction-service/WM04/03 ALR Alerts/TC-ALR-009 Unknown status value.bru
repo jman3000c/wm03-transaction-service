@@ -1,0 +1,26 @@
+meta {
+  name: TC-ALR-009 Unknown status value
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/api/v1/alerts?status=PENDING
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 400
+  res.body.code: eq VALIDATION_FAILED
+}
+
+tests {
+  test("fieldErrors names status", function() {
+    expect(['status'].every(f => res.getBody().fieldErrors.map(e => e.field).includes(f))).to.equal(true);
+  });
+}
+
+docs {
+  TC-ALR-009, US-12.
+}

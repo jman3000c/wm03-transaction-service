@@ -1,0 +1,22 @@
+meta {
+  name: TC-ERR-002 step 2 of 6 404
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/api/v1/nothing-here
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 404
+}
+
+tests {
+  test("No stack trace or class name in the body", function() {
+    expect(!JSON.stringify(res.getBody()).match(/Exception|za\.co\.mindworx|springframework|\tat /)).to.equal(true);
+  });
+}
+

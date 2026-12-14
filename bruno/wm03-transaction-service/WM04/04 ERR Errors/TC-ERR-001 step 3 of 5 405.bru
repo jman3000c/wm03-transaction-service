@@ -1,0 +1,23 @@
+meta {
+  name: TC-ERR-001 step 3 of 5 405
+  type: http
+  seq: 3
+}
+
+delete {
+  url: {{baseUrl}}/api/v1/transactions/SB200000
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 405
+  res.body.code: eq METHOD_NOT_ALLOWED
+}
+
+tests {
+  test("Body has timestamp, status, code, message and fieldErrors", function() {
+    expect(['timestamp','status','code','message','fieldErrors'].every(k => k in res.getBody()) && Array.isArray(res.getBody().fieldErrors)).to.equal(true);
+  });
+}
+

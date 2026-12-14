@@ -1,0 +1,16 @@
+meta {
+  name: TC-NFR-006 step 3 of 5 metrics
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/actuator/metrics
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 404
+}
+

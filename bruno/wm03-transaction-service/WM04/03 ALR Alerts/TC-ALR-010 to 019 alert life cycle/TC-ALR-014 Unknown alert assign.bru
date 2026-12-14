@@ -1,0 +1,26 @@
+meta {
+  name: TC-ALR-014 Unknown alert assign
+  type: http
+  seq: 13
+}
+
+patch {
+  url: {{baseUrl}}/api/v1/alerts/999999/assign
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "username": "analyst.one"
+  }
+}
+
+assert {
+  res.status: eq 404
+  res.body.code: eq ALERT_NOT_FOUND
+}
+
+docs {
+  TC-ALR-014, US-13.
+}

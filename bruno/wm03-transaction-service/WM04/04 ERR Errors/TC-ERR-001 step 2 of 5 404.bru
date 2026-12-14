@@ -1,0 +1,23 @@
+meta {
+  name: TC-ERR-001 step 2 of 5 404
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/v1/nothing-here
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 404
+  res.body.code: eq NOT_FOUND
+}
+
+tests {
+  test("Body has timestamp, status, code, message and fieldErrors", function() {
+    expect(['timestamp','status','code','message','fieldErrors'].every(k => k in res.getBody()) && Array.isArray(res.getBody().fieldErrors)).to.equal(true);
+  });
+}
+

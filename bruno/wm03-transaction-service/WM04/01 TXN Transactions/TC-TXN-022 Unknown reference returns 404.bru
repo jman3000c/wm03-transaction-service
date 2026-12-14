@@ -1,0 +1,20 @@
+meta {
+  name: TC-TXN-022 Unknown reference returns 404
+  type: http
+  seq: 32
+}
+
+get {
+  url: {{baseUrl}}/api/v1/transactions/SB999999
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 404
+  res.body.code: eq TRANSACTION_NOT_FOUND
+}
+
+docs {
+  TC-TXN-022, US-04.
+}

@@ -1,0 +1,30 @@
+meta {
+  name: TC-ERR-002 step 4 of 6 415
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{baseUrl}}/api/v1/transactions
+  body: text
+  auth: none
+}
+
+headers {
+  Content-Type: text/plain
+}
+
+body:text {
+  plain text
+}
+
+assert {
+  res.status: eq 415
+}
+
+tests {
+  test("No stack trace or class name in the body", function() {
+    expect(!JSON.stringify(res.getBody()).match(/Exception|za\.co\.mindworx|springframework|\tat /)).to.equal(true);
+  });
+}
+

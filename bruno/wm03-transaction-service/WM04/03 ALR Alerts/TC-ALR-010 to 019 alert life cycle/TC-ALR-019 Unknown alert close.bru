@@ -1,0 +1,26 @@
+meta {
+  name: TC-ALR-019 Unknown alert close
+  type: http
+  seq: 14
+}
+
+patch {
+  url: {{baseUrl}}/api/v1/alerts/999999/close
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "outcome": "CLOSED_FRAUD"
+  }
+}
+
+assert {
+  res.status: eq 404
+  res.body.code: eq ALERT_NOT_FOUND
+}
+
+docs {
+  TC-ALR-019, US-14.
+}

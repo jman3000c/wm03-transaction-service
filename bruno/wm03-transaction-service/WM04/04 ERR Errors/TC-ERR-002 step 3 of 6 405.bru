@@ -1,0 +1,22 @@
+meta {
+  name: TC-ERR-002 step 3 of 6 405
+  type: http
+  seq: 8
+}
+
+delete {
+  url: {{baseUrl}}/api/v1/transactions/SB200000
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 405
+}
+
+tests {
+  test("No stack trace or class name in the body", function() {
+    expect(!JSON.stringify(res.getBody()).match(/Exception|za\.co\.mindworx|springframework|\tat /)).to.equal(true);
+  });
+}
+

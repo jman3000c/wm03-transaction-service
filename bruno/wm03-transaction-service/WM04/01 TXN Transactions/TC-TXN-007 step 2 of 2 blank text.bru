@@ -1,0 +1,37 @@
+meta {
+  name: TC-TXN-007 step 2 of 2 blank text
+  type: http
+  seq: 12
+}
+
+post {
+  url: {{baseUrl}}/api/v1/transactions
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "accountNumber": "   ",
+    "transactionType": "   ",
+    "channel": "   ",
+    "city": "   ",
+    "transactionDate": "2026-01-15T10:00:00",
+    "amountZar": 10.00
+  }
+}
+
+assert {
+  res.status: eq 400
+  res.body.code: eq VALIDATION_FAILED
+}
+
+tests {
+  test("fieldErrors names accountNumber, transactionType, channel, city", function() {
+    expect(['accountNumber','transactionType','channel','city'].every(f => res.getBody().fieldErrors.map(e => e.field).includes(f))).to.equal(true);
+  });
+}
+
+docs {
+  TC-TXN-007, US-02.
+}

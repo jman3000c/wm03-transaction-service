@@ -1,0 +1,49 @@
+meta {
+  name: TC-FRD-001 step 6 of 6
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{baseUrl}}/api/v1/transactions
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "accountNumber": "4204000011",
+    "transactionType": "EFT Payment",
+    "channel": "Mobile App",
+    "city": "Durban",
+    "transactionDate": "{{d_FRD001_6}}",
+    "amountZar": 100.00
+  }
+}
+
+script:pre-request {
+  const p = n => String(n).padStart(2, '0');
+  const fmt = d => d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+  bru.setVar('d_FRD001_6', fmt(new Date(Number(bru.getVar('base_FRD001')) + 10 * 60000)));
+}
+
+vars:post-response {
+  ref_FRD001: res.body.reference
+}
+
+assert {
+  res.status: eq 201
+  res.body.status: eq Flagged
+  res.body.riskLevel: eq Medium
+  res.body.alert.rules: length 1
+}
+
+tests {
+  test("VEL_LIMIT with observed value 6", function() {
+    expect(res.getBody().alert.rules.some(r => r.ruleCode === 'VEL_LIMIT' && Number(r.observedValue) === 6)).to.equal(true);
+  });
+}
+
+docs {
+  TC-FRD-001, US-06. Verdict on step 6.
+}

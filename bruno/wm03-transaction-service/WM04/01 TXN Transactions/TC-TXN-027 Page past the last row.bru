@@ -1,0 +1,21 @@
+meta {
+  name: TC-TXN-027 Page past the last row
+  type: http
+  seq: 40
+}
+
+get {
+  url: {{baseUrl}}/api/v1/accounts/4204000099/transactions?page=5
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body.content: length 0
+  res.body.totalElements: eq 25
+}
+
+docs {
+  TC-TXN-027, US-05.
+}

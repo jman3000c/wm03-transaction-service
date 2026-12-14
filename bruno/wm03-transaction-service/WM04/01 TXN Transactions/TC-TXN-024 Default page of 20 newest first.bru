@@ -1,0 +1,29 @@
+meta {
+  name: TC-TXN-024 Default page of 20 newest first
+  type: http
+  seq: 37
+}
+
+get {
+  url: {{baseUrl}}/api/v1/accounts/4204000099/transactions
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body.size: eq 20
+  res.body.content: length 20
+  res.body.totalElements: eq 25
+  res.body.totalPages: eq 2
+}
+
+tests {
+  test("Newest first", function() {
+    expect(res.getBody().content.every((t, i, a) => i === 0 || a[i - 1].transactionDate >= t.transactionDate)).to.equal(true);
+  });
+}
+
+docs {
+  TC-TXN-024, US-05.
+}

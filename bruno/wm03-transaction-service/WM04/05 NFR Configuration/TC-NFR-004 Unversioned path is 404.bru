@@ -1,0 +1,31 @@
+meta {
+  name: TC-NFR-004 Unversioned path is 404
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/transactions
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "accountNumber": "4204000001",
+    "transactionType": "EFT Payment",
+    "channel": "Branch",
+    "city": "Durban",
+    "transactionDate": "2026-01-15T10:00:00",
+    "amountZar": 10.00
+  }
+}
+
+assert {
+  res.status: eq 404
+  res.body.code: eq NOT_FOUND
+}
+
+docs {
+  TC-NFR-004, NFR-07.
+}

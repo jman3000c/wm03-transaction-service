@@ -1,0 +1,26 @@
+meta {
+  name: TC-ALR-012 User is not an analyst
+  type: http
+  seq: 6
+}
+
+patch {
+  url: {{baseUrl}}/api/v1/alerts/{{alert_B}}/assign
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "username": "ops.admin"
+  }
+}
+
+assert {
+  res.status: eq 422
+  res.body.code: eq USER_NOT_ANALYST
+}
+
+docs {
+  TC-ALR-012, US-13.
+}

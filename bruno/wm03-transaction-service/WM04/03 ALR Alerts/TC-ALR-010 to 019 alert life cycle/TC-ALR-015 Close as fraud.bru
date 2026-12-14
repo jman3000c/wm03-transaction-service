@@ -1,0 +1,27 @@
+meta {
+  name: TC-ALR-015 Close as fraud
+  type: http
+  seq: 8
+}
+
+patch {
+  url: {{baseUrl}}/api/v1/alerts/{{alert_A}}/close
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "outcome": "CLOSED_FRAUD"
+  }
+}
+
+assert {
+  res.status: eq 200
+  res.body.alertStatus: eq CLOSED_FRAUD
+  res.body.resolvedAt: isString
+}
+
+docs {
+  TC-ALR-015, US-14.
+}

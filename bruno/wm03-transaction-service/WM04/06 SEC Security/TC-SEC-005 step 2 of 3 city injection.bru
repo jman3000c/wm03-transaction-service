@@ -1,0 +1,28 @@
+meta {
+  name: TC-SEC-005 step 2 of 3 city injection
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/v1/transactions
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "accountNumber": "4204000033",
+    "transactionType": "EFT Payment",
+    "channel": "Branch",
+    "city": "Durban'; DROP TABLE location;--",
+    "transactionDate": "2026-01-15T10:00:00",
+    "amountZar": 10.00
+  }
+}
+
+assert {
+  res.status: eq 422
+  res.body.code: eq UNKNOWN_CITY
+}
+

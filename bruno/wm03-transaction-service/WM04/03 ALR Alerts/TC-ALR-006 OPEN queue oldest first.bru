@@ -1,0 +1,29 @@
+meta {
+  name: TC-ALR-006 OPEN queue oldest first
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/api/v1/alerts?status=OPEN
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body: isArray
+}
+
+tests {
+  test("All OPEN and at most 100", function() {
+    expect(res.getBody().length <= 100 && res.getBody().every(a => a.alertStatus === 'OPEN')).to.equal(true);
+  });
+  test("Oldest first", function() {
+    expect(res.getBody().every((a, i, l) => i === 0 || l[i - 1].raisedAt <= a.raisedAt)).to.equal(true);
+  });
+}
+
+docs {
+  TC-ALR-006, US-12.
+}

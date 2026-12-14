@@ -1,0 +1,25 @@
+meta {
+  name: TC-ALR-008 Status filter INVESTIGATING
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/api/v1/alerts?status=INVESTIGATING
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}
+
+tests {
+  test("Only INVESTIGATING, alert A present", function() {
+    expect(res.getBody().every(a => a.alertStatus === 'INVESTIGATING') && res.getBody().some(a => a.alertId === Number(bru.getVar('alert_A')))).to.equal(true);
+  });
+}
+
+docs {
+  TC-ALR-008, US-12. Runs after TC-ALR-010.
+}
