@@ -181,4 +181,20 @@ class TransactionControllerTest {
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("NOT_FOUND"));
     }
+
+    @Test
+    @DisplayName("DEF-01 every response carries X-Content-Type-Options nosniff")
+    void everyResponseCarriesNosniff() throws Exception {
+        when(service.findByReference("SB200000")).thenReturn(response("SB200000"));
+        when(service.findByReference("SB999999"))
+                .thenThrow(new NotFoundException(ErrorCode.TRANSACTION_NOT_FOUND, "Transaction SB999999 not found"));
+
+        mvc.perform(get("/api/v1/transactions/SB200000")).andExpect(status().isOk())
+                .andExpect(header().string("X-Content-Type-Options", "nosniff"));
+        mvc.perform(get("/api/v1/transactions/SB999999")).andExpect(status().isNotFound())
+                .andExpect(header().string("X-Content-Type-Options", "nosniff"));
+        mvc.perform(post("/api/v1/transactions").contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(header().string("X-Content-Type-Options", "nosniff"));
+    }
 }

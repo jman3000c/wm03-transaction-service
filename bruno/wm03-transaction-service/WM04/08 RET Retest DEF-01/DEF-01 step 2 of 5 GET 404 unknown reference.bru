@@ -1,0 +1,25 @@
+meta {
+  name: DEF-01 step 2 of 5 GET 404 unknown reference
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/v1/transactions/SB999999
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 404
+}
+
+tests {
+  test("X-Content-Type-Options is nosniff", function() {
+    expect(res.getHeader('x-content-type-options')).to.equal('nosniff');
+  });
+}
+
+docs {
+  DEF-01 retest. 404 error body carries the header.
+}

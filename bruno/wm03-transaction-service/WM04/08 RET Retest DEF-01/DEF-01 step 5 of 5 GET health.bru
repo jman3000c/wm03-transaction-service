@@ -1,0 +1,25 @@
+meta {
+  name: DEF-01 step 5 of 5 GET health
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/actuator/health
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+}
+
+tests {
+  test("X-Content-Type-Options is nosniff", function() {
+    expect(res.getHeader('x-content-type-options')).to.equal('nosniff');
+  });
+}
+
+docs {
+  DEF-01 retest. Actuator health carries the header.
+}
