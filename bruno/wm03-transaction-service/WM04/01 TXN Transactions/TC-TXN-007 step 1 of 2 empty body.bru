@@ -1,0 +1,27 @@
+meta {
+  name: TC-TXN-007 step 1 of 2 empty body
+  type: http
+  seq: 11
+}
+
+post {
+  url: {{baseUrl}}/api/v1/transactions
+  body: json
+  auth: none
+}
+
+body:json {
+  {}
+}
+
+assert {
+  res.status: eq 400
+  res.body.code: eq VALIDATION_FAILED
+}
+
+tests {
+  test("fieldErrors names accountNumber, transactionType, channel, city, transactionDate, amountZar", function() {
+    expect(['accountNumber','transactionType','channel','city','transactionDate','amountZar'].every(f => res.getBody().fieldErrors.map(e => e.field).includes(f))).to.equal(true);
+  });
+}
+

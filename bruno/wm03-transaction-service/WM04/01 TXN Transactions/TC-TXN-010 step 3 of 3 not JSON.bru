@@ -1,0 +1,28 @@
+meta {
+  name: TC-TXN-010 step 3 of 3 not JSON
+  type: http
+  seq: 19
+}
+
+post {
+  url: {{baseUrl}}/api/v1/transactions
+  body: text
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:text {
+  {not json
+}
+
+assert {
+  res.status: eq 400
+  res.body.code: eq MALFORMED_REQUEST
+}
+
+docs {
+  TC-TXN-010, US-02.
+}

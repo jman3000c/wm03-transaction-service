@@ -1,0 +1,37 @@
+meta {
+  name: TC-TXN-014 pair 26 Online Transfer via ATM
+  type: http
+  seq: 26
+}
+
+post {
+  url: {{baseUrl}}/api/v1/transactions
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "accountNumber": "4204000006",
+    "transactionType": "Online Transfer",
+    "channel": "ATM",
+    "city": "Bloemfontein",
+    "transactionDate": "{{d_P26}}",
+    "amountZar": 20.00
+  }
+}
+
+script:pre-request {
+  const p = n => String(n).padStart(2, '0');
+  const fmt = d => d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+  bru.setVar('d_P26', fmt(new Date(Number(bru.getVar('base_TXN014')) + 375 * 60000)));
+}
+
+assert {
+  res.status: eq 422
+  res.body.code: eq INVALID_TYPE_CHANNEL
+}
+
+docs {
+  TC-TXN-014 pair 26 of 40. Allowed no by the WM03 allow-list (Q-07).
+}

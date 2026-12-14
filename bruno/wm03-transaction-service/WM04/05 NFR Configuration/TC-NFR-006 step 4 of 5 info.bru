@@ -1,0 +1,16 @@
+meta {
+  name: TC-NFR-006 step 4 of 5 info
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/actuator/info
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 404
+}
+

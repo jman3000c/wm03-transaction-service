@@ -1,0 +1,46 @@
+meta {
+  name: TC-ALR-LC setup alert A
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/v1/transactions
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "accountNumber": "4204000031",
+    "transactionType": "EFT Payment",
+    "channel": "Branch",
+    "city": "Polokwane",
+    "transactionDate": "{{d_LCA}}",
+    "amountZar": 27000.00
+  }
+}
+
+script:pre-request {
+  const p = n => String(n).padStart(2, '0');
+  const fmt = d => d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+  // Random past day so every run starts on clean account history
+  const b = new Date();
+  b.setDate(b.getDate() - (30 + Math.floor(Math.random() * 300)));
+  b.setHours(8, Math.floor(Math.random() * 480), 0, 0);
+  bru.setVar('base_LCA', b.getTime());
+  bru.setVar('d_LCA', fmt(new Date(Number(bru.getVar('base_LCA')) + 0 * 60000)));
+}
+
+vars:post-response {
+  alert_A: res.body.alert.alertId
+}
+
+assert {
+  res.status: eq 201
+  res.body.alert.alertStatus: eq OPEN
+}
+
+docs {
+  Setup for TC-ALR-010 to TC-ALR-019. Alert A is assigned then closed as fraud.
+}

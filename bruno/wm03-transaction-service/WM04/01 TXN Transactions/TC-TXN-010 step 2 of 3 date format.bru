@@ -1,0 +1,34 @@
+meta {
+  name: TC-TXN-010 step 2 of 3 date format
+  type: http
+  seq: 18
+}
+
+post {
+  url: {{baseUrl}}/api/v1/transactions
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "accountNumber": "4204000001",
+    "transactionType": "EFT Payment",
+    "channel": "Branch",
+    "city": "Durban",
+    "transactionDate": "24/08/2026",
+    "amountZar": 10.00
+  }
+}
+
+assert {
+  res.status: eq 400
+  res.body.code: eq VALIDATION_FAILED
+}
+
+tests {
+  test("fieldErrors names transactionDate", function() {
+    expect(['transactionDate'].every(f => res.getBody().fieldErrors.map(e => e.field).includes(f))).to.equal(true);
+  });
+}
+

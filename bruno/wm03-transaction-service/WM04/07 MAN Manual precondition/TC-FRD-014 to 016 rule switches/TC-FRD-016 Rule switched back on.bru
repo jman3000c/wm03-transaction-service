@@ -1,0 +1,48 @@
+meta {
+  name: TC-FRD-016 Rule switched back on
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/v1/transactions
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "accountNumber": "4204000026",
+    "transactionType": "International Payment",
+    "channel": "Mobile App",
+    "city": "Durban",
+    "transactionDate": "{{d_FRD016}}",
+    "amountZar": 15000.00
+  }
+}
+
+script:pre-request {
+  const p = n => String(n).padStart(2, '0');
+  const fmt = d => d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+  // Random past day so every run starts on clean account history
+  const b = new Date();
+  b.setDate(b.getDate() - (30 + Math.floor(Math.random() * 300)));
+  b.setHours(8, Math.floor(Math.random() * 480), 0, 0);
+  bru.setVar('base_FRD016', b.getTime());
+  bru.setVar('d_FRD016', fmt(new Date(Number(bru.getVar('base_FRD016')) + 0 * 60000)));
+}
+
+assert {
+  res.status: eq 201
+  res.body.status: eq Flagged
+}
+
+tests {
+  test("INTL_HIGH_RISK with observed value 15000", function() {
+    expect(res.getBody().alert.rules.some(r => r.ruleCode === 'INTL_HIGH_RISK' && Number(r.observedValue) === 15000)).to.equal(true);
+  });
+}
+
+docs {
+  TC-FRD-016, US-10. Run the reset script first.
+}

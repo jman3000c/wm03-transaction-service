@@ -1,0 +1,26 @@
+meta {
+  name: TC-ALR-011 Unknown username
+  type: http
+  seq: 5
+}
+
+patch {
+  url: {{baseUrl}}/api/v1/alerts/{{alert_B}}/assign
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "username": "analyst.nine"
+  }
+}
+
+assert {
+  res.status: eq 404
+  res.body.code: eq USER_NOT_FOUND
+}
+
+docs {
+  TC-ALR-011, US-13.
+}

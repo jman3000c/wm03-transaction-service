@@ -1,0 +1,20 @@
+meta {
+  name: TC-TXN-026 Unknown account listing
+  type: http
+  seq: 39
+}
+
+get {
+  url: {{baseUrl}}/api/v1/accounts/4204999999/transactions
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 404
+  res.body.code: eq ACCOUNT_NOT_FOUND
+}
+
+docs {
+  TC-TXN-026, US-05.
+}

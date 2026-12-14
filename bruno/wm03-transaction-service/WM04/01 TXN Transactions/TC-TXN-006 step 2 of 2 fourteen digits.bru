@@ -1,0 +1,37 @@
+meta {
+  name: TC-TXN-006 step 2 of 2 fourteen digits
+  type: http
+  seq: 10
+}
+
+post {
+  url: {{baseUrl}}/api/v1/transactions
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "accountNumber": "4204000004",
+    "transactionType": "EFT Payment",
+    "channel": "Branch",
+    "city": "Durban",
+    "transactionDate": "{{d_TXN005}}",
+    "amountZar": 12345678901234.00
+  }
+}
+
+assert {
+  res.status: eq 400
+  res.body.code: eq VALIDATION_FAILED
+}
+
+tests {
+  test("fieldErrors names amountZar", function() {
+    expect(['amountZar'].every(f => res.getBody().fieldErrors.map(e => e.field).includes(f))).to.equal(true);
+  });
+}
+
+docs {
+  TC-TXN-006, US-02, WA0101 C-07. Uses the date set in TC-TXN-005, run the folder in order.
+}

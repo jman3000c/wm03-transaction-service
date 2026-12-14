@@ -1,0 +1,42 @@
+meta {
+  name: TC-TXN-003 step 2 of 2
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/v1/transactions
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "accountNumber": "4204000002",
+    "transactionType": "Online Transfer",
+    "channel": "Online Banking",
+    "city": "Pretoria",
+    "transactionDate": "{{d_TXN003b}}",
+    "amountZar": 250.00
+  }
+}
+
+script:pre-request {
+  const p = n => String(n).padStart(2, '0');
+  const fmt = d => d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+  bru.setVar('d_TXN003b', fmt(new Date(Number(bru.getVar('base_TXN003')) + 20 * 60000)));
+}
+
+assert {
+  res.status: eq 201
+}
+
+tests {
+  test("Second reference is higher and both are from the sequence", function() {
+    expect(Number(res.getBody().reference.slice(2)) > Number(bru.getVar('ref_TXN003a').slice(2)) && Number(bru.getVar('ref_TXN003a').slice(2)) >= 200000).to.equal(true);
+  });
+}
+
+docs {
+  TC-TXN-003, US-01, WA0101 Q-01. Verdict on step 2.
+}

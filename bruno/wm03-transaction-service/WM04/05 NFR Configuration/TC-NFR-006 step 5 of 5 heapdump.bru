@@ -1,0 +1,16 @@
+meta {
+  name: TC-NFR-006 step 5 of 5 heapdump
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/actuator/heapdump
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 404
+}
+

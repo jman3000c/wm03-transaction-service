@@ -1,0 +1,20 @@
+meta {
+  name: TC-TXN-021 Known reference without an alert
+  type: http
+  seq: 31
+}
+
+get {
+  url: {{baseUrl}}/api/v1/transactions/{{ref_TXN001}}
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body.alert: isNull
+}
+
+docs {
+  TC-TXN-021, US-04.
+}

@@ -1,0 +1,37 @@
+meta {
+  name: TC-TXN-009 Several bad fields in one response
+  type: http
+  seq: 16
+}
+
+post {
+  url: {{baseUrl}}/api/v1/transactions
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "transactionType": "EFT Payment",
+    "channel": "",
+    "city": "Durban",
+    "transactionDate": "2026-01-15T10:00:00",
+    "amountZar": 0
+  }
+}
+
+assert {
+  res.status: eq 400
+  res.body.code: eq VALIDATION_FAILED
+  res.body.fieldErrors: length 3
+}
+
+tests {
+  test("fieldErrors names accountNumber, channel, amountZar", function() {
+    expect(['accountNumber','channel','amountZar'].every(f => res.getBody().fieldErrors.map(e => e.field).includes(f))).to.equal(true);
+  });
+}
+
+docs {
+  TC-TXN-009, US-02.
+}

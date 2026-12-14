@@ -1,0 +1,17 @@
+meta {
+  name: TC-TXN-023 step 3 of 4 no prefix
+  type: http
+  seq: 35
+}
+
+get {
+  url: {{baseUrl}}/api/v1/transactions/ABC
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 404
+  res.body.code: eq TRANSACTION_NOT_FOUND
+}
+

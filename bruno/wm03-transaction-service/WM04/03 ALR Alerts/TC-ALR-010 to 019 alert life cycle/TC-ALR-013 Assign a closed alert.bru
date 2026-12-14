@@ -1,0 +1,26 @@
+meta {
+  name: TC-ALR-013 Assign a closed alert
+  type: http
+  seq: 10
+}
+
+patch {
+  url: {{baseUrl}}/api/v1/alerts/{{alert_A}}/assign
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "username": "analyst.two"
+  }
+}
+
+assert {
+  res.status: eq 422
+  res.body.code: eq ALERT_ALREADY_CLOSED
+}
+
+docs {
+  TC-ALR-013, US-13.
+}

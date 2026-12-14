@@ -1,0 +1,44 @@
+meta {
+  name: TC-FRD-005 step 2 of 2
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/v1/transactions
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "accountNumber": "4204000015",
+    "transactionType": "EFT Payment",
+    "channel": "Mobile App",
+    "city": "Cape Town",
+    "transactionDate": "{{d_FRD005_2}}",
+    "amountZar": 300.00
+  }
+}
+
+script:pre-request {
+  const p = n => String(n).padStart(2, '0');
+  const fmt = d => d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+  bru.setVar('d_FRD005_2', fmt(new Date(Number(bru.getVar('base_FRD005')) + 30 * 60000)));
+}
+
+assert {
+  res.status: eq 201
+  res.body.status: eq Flagged
+  res.body.riskLevel: eq Medium
+}
+
+tests {
+  test("LOC_MISMATCH with observed value 30", function() {
+    expect(res.getBody().alert.rules.some(r => r.ruleCode === 'LOC_MISMATCH' && Number(r.observedValue) === 30)).to.equal(true);
+  });
+}
+
+docs {
+  TC-FRD-005, US-07.
+}

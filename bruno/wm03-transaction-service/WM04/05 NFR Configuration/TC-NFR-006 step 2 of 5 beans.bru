@@ -1,0 +1,16 @@
+meta {
+  name: TC-NFR-006 step 2 of 5 beans
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/actuator/beans
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 404
+}
+

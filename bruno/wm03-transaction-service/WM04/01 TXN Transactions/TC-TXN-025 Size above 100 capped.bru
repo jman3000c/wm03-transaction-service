@@ -1,0 +1,21 @@
+meta {
+  name: TC-TXN-025 Size above 100 capped
+  type: http
+  seq: 38
+}
+
+get {
+  url: {{baseUrl}}/api/v1/accounts/4204000099/transactions?size=500
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body.size: eq 100
+  res.body.content: length 25
+}
+
+docs {
+  TC-TXN-025, US-05.
+}

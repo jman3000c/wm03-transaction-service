@@ -1,0 +1,19 @@
+meta {
+  name: TC-SEC-005 step 3 of 3 reference injection
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/api/v1/transactions/SB200000'%20OR%20'1'='1
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 404
+}
+
+docs {
+  TC-SEC-005, SEC-05.
+}

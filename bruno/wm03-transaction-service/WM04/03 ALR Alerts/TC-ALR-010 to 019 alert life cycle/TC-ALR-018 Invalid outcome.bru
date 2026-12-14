@@ -1,0 +1,32 @@
+meta {
+  name: TC-ALR-018 Invalid outcome
+  type: http
+  seq: 12
+}
+
+patch {
+  url: {{baseUrl}}/api/v1/alerts/{{alert_C}}/close
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "outcome": "RESOLVED"
+  }
+}
+
+assert {
+  res.status: eq 400
+  res.body.code: eq VALIDATION_FAILED
+}
+
+tests {
+  test("fieldErrors names outcome", function() {
+    expect(['outcome'].every(f => res.getBody().fieldErrors.map(e => e.field).includes(f))).to.equal(true);
+  });
+}
+
+docs {
+  TC-ALR-018, US-14.
+}

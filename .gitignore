@@ -23,3 +23,7 @@ Thumbs.db
 
 # Output of scripts/check-environment.ps1 (copied into the Evidence folder instead)
 scripts/output/
+
+# WM04 software testing
+jmeter/results/
+logs/

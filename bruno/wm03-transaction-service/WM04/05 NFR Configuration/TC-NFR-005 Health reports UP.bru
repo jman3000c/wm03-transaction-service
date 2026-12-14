@@ -1,0 +1,20 @@
+meta {
+  name: TC-NFR-005 Health reports UP
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/actuator/health
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body.status: eq UP
+}
+
+docs {
+  TC-NFR-005, NFR-08.
+}

@@ -1,0 +1,37 @@
+meta {
+  name: TC-TXN-014 pair 33 POS Purchase via Mobile App
+  type: http
+  seq: 33
+}
+
+post {
+  url: {{baseUrl}}/api/v1/transactions
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "accountNumber": "4204000006",
+    "transactionType": "POS Purchase",
+    "channel": "Mobile App",
+    "city": "Bloemfontein",
+    "transactionDate": "{{d_P33}}",
+    "amountZar": 20.00
+  }
+}
+
+script:pre-request {
+  const p = n => String(n).padStart(2, '0');
+  const fmt = d => d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+  bru.setVar('d_P33', fmt(new Date(Number(bru.getVar('base_TXN014')) + 480 * 60000)));
+}
+
+assert {
+  res.status: eq 422
+  res.body.code: eq INVALID_TYPE_CHANNEL
+}
+
+docs {
+  TC-TXN-014 pair 33 of 40. Allowed no by the WM03 allow-list (Q-07).
+}

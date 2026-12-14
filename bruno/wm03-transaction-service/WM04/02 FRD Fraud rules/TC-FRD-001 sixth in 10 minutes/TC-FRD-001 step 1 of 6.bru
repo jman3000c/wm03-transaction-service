@@ -1,0 +1,38 @@
+meta {
+  name: TC-FRD-001 step 1 of 6
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/v1/transactions
+  body: json
+  auth: none
+}
+
+body:json {
+  {
+    "accountNumber": "4204000011",
+    "transactionType": "EFT Payment",
+    "channel": "Mobile App",
+    "city": "Durban",
+    "transactionDate": "{{d_FRD001_1}}",
+    "amountZar": 100.00
+  }
+}
+
+script:pre-request {
+  const p = n => String(n).padStart(2, '0');
+  const fmt = d => d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+  // Random past day so every run starts on clean account history
+  const b = new Date();
+  b.setDate(b.getDate() - (30 + Math.floor(Math.random() * 300)));
+  b.setHours(8, Math.floor(Math.random() * 480), 0, 0);
+  bru.setVar('base_FRD001', b.getTime());
+  bru.setVar('d_FRD001_1', fmt(new Date(Number(bru.getVar('base_FRD001')) + 0 * 60000)));
+}
+
+assert {
+  res.status: eq 201
+}
+

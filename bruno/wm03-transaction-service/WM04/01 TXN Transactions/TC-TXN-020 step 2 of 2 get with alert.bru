@@ -1,0 +1,21 @@
+meta {
+  name: TC-TXN-020 step 2 of 2 get with alert
+  type: http
+  seq: 30
+}
+
+get {
+  url: {{baseUrl}}/api/v1/transactions/{{ref_TXN020}}
+  body: none
+  auth: none
+}
+
+assert {
+  res.status: eq 200
+  res.body.alert.alertStatus: eq OPEN
+  res.body.alert.rules[0].ruleCode: eq HIGH_AMOUNT
+}
+
+docs {
+  TC-TXN-020, US-04.
+}
