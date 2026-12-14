@@ -1,0 +1,29 @@
+meta {
+  name: DEF-01 step 3 of 5 POST 400 empty body
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/v1/transactions
+  body: json
+  auth: none
+}
+
+body:json {
+  {}
+}
+
+assert {
+  res.status: eq 400
+}
+
+tests {
+  test("X-Content-Type-Options is nosniff", function() {
+    expect(res.getHeader('x-content-type-options')).to.equal('nosniff');
+  });
+}
+
+docs {
+  DEF-01 retest. 400 validation error carries the header.
+}
